@@ -68,7 +68,12 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
   else if (!/^[a-z0-9]+$/.test(prov.id)) err(`provider.id '${prov.id}' must be lowercase alphanumeric, no hyphens`);
   if (scene.color && !/^[0-9A-Fa-f]{6}$/.test(scene.color)) err(`color '${scene.color}' must be 6-char hex without '#'`);
   const authType = prov?.auth?.type ?? "none";
-  if (authType !== "api_key" && authType !== "none") err(`provider.auth.type '${authType}' not supported — use 'api_key' or 'none'`);
+  if (authType !== "api_key" && authType !== "oauth" && authType !== "none") {
+    err(`provider.auth.type '${authType}' not supported — use 'api_key', 'oauth', or 'none'`);
+  }
+  if (authType === "oauth") {
+    validateOAuthConfig(prov?.auth?.oauth, "provider.auth.oauth", err);
+  }
 
   // account
   const account = existsSync(join(folder, "assets/account/asset.json")) ? parse(folder, "assets/account/asset.json", err) : {};
@@ -147,7 +152,12 @@ function validateV1(folder: string, err: (s: string) => void) {
   else if (!/^[a-z0-9]+$/.test(m.id)) err(`id '${m.id}' must be lowercase alphanumeric, no hyphens`);
   if (!m.name) err("missing 'name'");
   const type = m.auth?.type ?? "none";
-  if (type !== "api_key" && type !== "none") err(`auth.type '${type}' not supported — use 'api_key' or 'none'`);
+  if (type !== "api_key" && type !== "oauth" && type !== "none") {
+    err(`auth.type '${type}' not supported — use 'api_key', 'oauth', or 'none'`);
+  }
+  if (type === "oauth") {
+    validateOAuthConfig(m.auth?.oauth, "auth.oauth", err);
+  }
   for (const a of m.assetTypes ?? []) {
     if (!a.id) err("assetType missing 'id'");
     else if (a.id === "account" || a.isAccountType) err(`assetType '${a.id}' — the account type is synthesized; declare only resource types`);
@@ -171,6 +181,29 @@ function validateV1(folder: string, err: (s: string) => void) {
   }
   for (const d of m.knowledge?.docs ?? []) {
     if (!d.slug || !existsSync(join(folder, "docs", `${d.slug}.md`))) err(`knowledge doc '${d.slug}' has no docs/${d.slug}.md`);
+  }
+}
+
+function validateOAuthConfig(oauth: any, label: string, err: (s: string) => void) {
+  if (!oauth || typeof oauth !== "object") {
+    err(`${label} is required when auth.type is 'oauth'`);
+    return;
+  }
+  const hasFamily = oauth.family === "microsoft" || oauth.family === "google";
+  if (oauth.family && !hasFamily) {
+    err(`${label}.family '${oauth.family}' not supported — use 'microsoft' or 'google'`);
+  }
+  const hasDelegated = typeof oauth.oauthProvider === "string" && oauth.oauthProvider.trim().length > 0;
+  if (!hasFamily && !hasDelegated) {
+    if (typeof oauth.authorizeUrl !== "string" || !oauth.authorizeUrl.startsWith("https://")) {
+      err(`${label}.authorizeUrl must be an https:// URL`);
+    }
+    if (typeof oauth.tokenUrl !== "string" || !oauth.tokenUrl.startsWith("https://")) {
+      err(`${label}.tokenUrl must be an https:// URL`);
+    }
+  }
+  if (oauth.scopes !== undefined && (!Array.isArray(oauth.scopes) || oauth.scopes.some((s: unknown) => typeof s !== "string"))) {
+    err(`${label}.scopes must be an array of strings`);
   }
 }
 

@@ -1,0 +1,56 @@
+{
+  "name": "Asana",
+  "icon": "checklist",
+  "color": "F06A6A",
+  "logo": {
+    "type": "brandfetch",
+    "domain": "asana.com"
+  },
+  "website": {
+    "tagline": "Read and update the projects and tasks your team already runs on",
+    "description": "Asana is where teams keep the actual plan. This provider reads workspaces, projects, board sections, and tasks, finds records by name via typeahead, and writes the four changes that make an agent useful in a project tool: create a task, reassign or re-date one, comment on it, and move it between board columns. Every write waits for approval.",
+    "category": "productivity",
+    "useCases": [
+      "Turn an incoming request into an assigned task on the right board, with a due date",
+      "Report what is open, overdue, or unassigned across a team's projects",
+      "Comment the reason a task moved, so the audit trail lives where the team reads it"
+    ],
+    "public": true,
+    "homeUrl": "https://asana.com",
+    "docsUrl": "https://developers.asana.com/reference/rest-api-reference"
+  },
+  "provider": {
+    "id": "asana",
+    "auth": {
+      "type": "oauth",
+      "credentialField": "access_token",
+      "oauth": {
+        "authorizeUrl": "https://app.asana.com/-/oauth_authorize",
+        "tokenUrl": "https://app.asana.com/-/oauth_token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "workspaces:read",
+          "workspaces.typeahead:read",
+          "projects:read",
+          "teams:read",
+          "tasks:read",
+          "tasks:write",
+          "stories:read",
+          "stories:write",
+          "users:read",
+          "tags:read"
+        ],
+        "clientIdEnv": "ASANA_CLIENT_ID",
+        "clientSecretEnv": "ASANA_CLIENT_SECRET",
+        "identityUrl": "https://app.asana.com/api/1.0/users/me?opt_fields=gid,name,email",
+        "identityIdPath": "data.gid",
+        "identityNamePath": "data.name",
+        "identityEmailPath": "data.email"
+      }
+    },
+    "instructionText": "Sign in with your Asana account to browse projects and tasks and create or update tasks with approval.",
+    "contextMessage": "You can read and update Asana. Start with asana_workspaces — every other tool needs a workspace gid, and ids are always `gid` strings. asana_search turns a name someone said into a gid. asana_list_tasks takes exactly one of project, section, or assignee+workspace, and returns incomplete tasks unless you ask for completed ones. Writes — create, update, comment, move — all require approval; to move a task between board columns, read asana_list_sections first, because section names are per-project."
+  }
+}

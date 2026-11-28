@@ -1,0 +1,23 @@
+{
+  "name": "Project",
+  "namePlural": "Projects",
+  "description": "An Asana project board or list",
+  "icon": "folder.fill",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Project", "type": "string" },
+    { "key": "workspace", "label": "Workspace", "type": "string" },
+    { "key": "team", "label": "Team", "type": "string" },
+    { "key": "owner", "label": "Owner", "type": "string" },
+    { "key": "url", "label": "URL", "type": "url" }
+  ],
+  "display": {
+    "list": {
+      "title": "{{name}}",
+      "subtitle": "{{workspace}}"
+    },
+    "card": {
+      "subtitle": ["{{workspace}}", "{{team}}"]
+    }
+  }
+}

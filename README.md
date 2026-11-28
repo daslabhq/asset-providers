@@ -34,6 +34,7 @@ The `polyhaven` example makes this concrete. It declares three asset types over 
 | [`brave`](providers/brave/) | api_key | A provider in one file: a single `http_call` tool with the credential templated into a header |
 | [`chatcone`](providers/chatcone/) | api_key | A real SaaS integration with zero code: multi-field credentials, four `http_call` tools on two API surfaces, an approval-gated write, and shipped guides |
 | [`kenko`](providers/kenko/) | api_key | **The scene layout**: `scene.json`, one folder per asset type with its `defineTool` modules over a shared `lib/client.ts`, approval-gated writes, a browse that makes classes, members and bookings pinnable, a `kb/` of guides |
+| [`asana`](providers/asana/) | oauth | **Declarative OAuth2**: `auth.oauth` in `scene.json` (authorize/token URLs, scopes, identity extraction, auto-refresh), browsable projects & tasks, approval-gated task mutations, and a `kb/` guide |
 | [`guidewheel`](providers/guidewheel/) | api_key | **A tenant-hosted API**: the base URL is itself a credential field, writes are approval-gated, and every tool takes a passthrough so an agent can adapt when the field-level guide is request-only |
 | [`openmeteo`](providers/openmeteo/) | none | `http_call` tools plus one asset type: pin a location, its view shows the weather right now |
 | [`polyhaven`](providers/polyhaven/) | none | The full asset model: three types, searchable browse, typed fields, display templates, one view per type |
@@ -46,7 +47,7 @@ All of them pass the validator and load into a Daslab server unchanged.
 
 Start from `kenko` (the scene layout) and rename the folder. [The spec](spec/01-manifest.md) covers every file; the short path:
 
-1. `scene.json`: name, icon, and the `provider` block with id and auth. The format covers API-key and keyless services; OAuth is not expressible in it.
+1. `scene.json`: name, icon, and the `provider` block with id and auth (`none`, `api_key`, or declarative `oauth` with `auth.oauth`).
 2. `assets/account/asset.json`: the credential fields the connect sheet shows. Tools receive all of them as `ctx.credential`.
 3. One folder per resource type under `assets/`, each with an `asset.json` (fields, display, tile) and its `tools/`.
 4. Write the tools. A tool is one file, `export default defineTool({ name, description, input, run })`, importing the SDK and your own `lib/`. A tool that is one HTTP request needs no code at all: a `*.http.json` with the templated call.

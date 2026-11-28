@@ -1,0 +1,24 @@
+{
+  "name": "Task",
+  "namePlural": "Tasks",
+  "description": "An Asana task inside a project or workspace",
+  "icon": "checkmark.circle",
+  "parent": "project",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Task", "type": "string" },
+    { "key": "assignee", "label": "Assignee", "type": "string" },
+    { "key": "due_on", "label": "Due", "type": "date" },
+    { "key": "completed", "label": "Completed", "type": "boolean" },
+    { "key": "url", "label": "URL", "type": "url" }
+  ],
+  "display": {
+    "list": {
+      "title": "{{name}}",
+      "subtitle": "{{assignee}}"
+    },
+    "card": {
+      "subtitle": ["{{assignee}}", "Due {{due_on}}"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Asana Account",
+  "namePlural": "Asana Accounts",
+  "description": "Connected Asana account (OAuth2 with automatic token refresh)",
+  "icon": "checklist",
+  "dashboardUrl": "https://app.asana.com/0/my-apps"
+}

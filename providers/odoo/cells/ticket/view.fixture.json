@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_ticket",
+  "name": "Inverter Telemetry Offline (#1042)",
+  "external_id": "1042",
+  "fields": {
+    "name": "Inverter Telemetry Offline (#1042)",
+    "record_id": "1042",
+    "customer": "Acme Corporation",
+    "team": "Technical Support",
+    "stage": "In Progress",
+    "priority": "High",
+    "url": "https://demo.odoo.com/odoo/helpdesk.ticket/1042"
+  }
+}

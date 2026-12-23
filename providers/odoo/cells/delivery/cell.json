@@ -1,0 +1,29 @@
+{
+  "name": "Delivery / Transfer",
+  "namePlural": "Deliveries & Transfers",
+  "description": "A warehouse receipt, outgoing delivery, or internal stock transfer in Odoo (stock.picking).",
+  "icon": "truck.box",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Transfer", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "kind", "label": "Direction", "type": "string" },
+    { "key": "partner", "label": "Partner", "type": "string" },
+    { "key": "state", "label": "State", "type": "string" },
+    { "key": "origin", "label": "Source Doc", "type": "string" },
+    { "key": "scheduled", "label": "Scheduled", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{partner}} · {{state}}" },
+    "card": { "subtitle": ["{{kind}}", "{{origin}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.state}}",
+    "label": "{{name}}",
+    "icon": "truck.box",
+    "url": "{{fields.url}}"
+  }
+}

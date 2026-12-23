@@ -1,0 +1,27 @@
+{
+  "name": "Project Task",
+  "namePlural": "Project Tasks",
+  "description": "A task inside an Odoo project (project.task).",
+  "icon": "checklist",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Task", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "project", "label": "Project", "type": "string" },
+    { "key": "stage", "label": "Stage", "type": "string" },
+    { "key": "deadline", "label": "Deadline", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{project}} · {{stage}}" },
+    "card": { "subtitle": ["{{stage}}", "{{deadline}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.stage}}",
+    "label": "{{name}}",
+    "icon": "checklist",
+    "url": "{{fields.url}}"
+  }
+}

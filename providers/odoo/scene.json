@@ -1,0 +1,42 @@
+{
+  "name": "Odoo",
+  "icon": "building.2.crop.circle",
+  "color": "714B67",
+  "logo": {
+    "type": "brandfetch",
+    "domain": "odoo.com"
+  },
+  "website": {
+    "tagline": "Open-source ERP — CRM, sales, field service, inventory, deliveries, helpdesk, purchasing, and invoicing as live cells",
+    "description": "Connect any Odoo instance (Odoo Online, Odoo.sh, or self-hosted Odoo 14–20+) to browse and pin contacts, products, sales orders, deliveries, purchase orders, invoices, CRM opportunities, project/field-service tasks, and helpdesk tickets as live cells. Includes server-side aggregation, chatter/activity history, serial/lot traceability, and full ORM introspection so custom Odoo Studio models and vertical apps work out of the box. Every write and state transition pauses for human approval.",
+    "category": "finance",
+    "useCases": [
+      "Pin CRM opportunities, sales orders, installation/field-service tasks, deliveries, and support tickets into one live operating scene",
+      "Track warehouse stock, outgoing material dispatches, and equipment serial numbers across sites",
+      "Read chatter history and overdue activities, aggregate pipeline or ops metrics with read_group, and post internal audit notes",
+      "Run order-to-cash, procure-to-pay, and service triage with human approval gates on every write"
+    ],
+    "public": true,
+    "homeUrl": "https://www.odoo.com",
+    "docsUrl": "https://www.odoo.com/documentation/latest/developer/reference/external_api.html",
+    "setupUrl": "https://www.odoo.com/documentation/latest/developer/reference/external_api.html#api-keys"
+  },
+  "provider": {
+    "id": "odoo",
+    "auth": {
+      "type": "api_key",
+      "credentialField": "api_key"
+    },
+    "supportsMultipleConnections": true,
+    "compatibility": {
+      "versions": "Odoo 14–20+",
+      "protocols": ["JSON-2 (/json/2, Odoo 19+)", "JSON-RPC (/jsonrpc, Odoo 14–20)"],
+      "plans": "Self-hosted (Community & Enterprise), Odoo.sh, and Odoo Online Custom"
+    },
+    "network": {
+      "fromAccountField": "base_url"
+    },
+    "instructionText": "Enter your Odoo instance URL and an API key from Preferences → Account Security → API Keys. On Odoo 19+, leave Username blank to use the native JSON-2 Bearer API. On Odoo 14–18 (or multi-database demo instances with login/password), fill in Database and Username.",
+    "contextMessage": "You have access to Odoo (ERP). Start with odoo_whoami when checking a new connection to see the server version, active company, and installed apps (not every tenant installs CRM, Helpdesk, Inventory, or Accounting). Use typed tools for contacts (partner), products & stock levels, deliveries & serial numbers (stock.picking / stock.lot), sales orders, purchase orders, invoices, CRM opportunities, project/field-service tasks, and helpdesk tickets. Use odoo_read_group for fast server-side GROUP BY rollups, odoo_list_messages + odoo_list_activities to read chatter and overdue follow-ups, and odoo_list_models + odoo_describe_model + odoo_search_read for any other app or custom Odoo Studio (x_*) model. Odoo domains use Polish prefix notation, empty fields return false, and many2one fields return [id, \"Display Name\"]. Every write, creation, state transition, and chatter note requires human approval."
+  }
+}

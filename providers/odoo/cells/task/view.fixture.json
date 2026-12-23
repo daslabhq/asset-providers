@@ -1,0 +1,13 @@
+{
+  "id": "ast_demo_task",
+  "name": "Site Commissioning — Bldg B",
+  "external_id": "84",
+  "fields": {
+    "name": "Site Commissioning — Bldg B",
+    "record_id": "84",
+    "project": "Field Installations",
+    "stage": "In Progress",
+    "deadline": "2026-12-29",
+    "url": "https://demo.odoo.com/odoo/project.task/84"
+  }
+}

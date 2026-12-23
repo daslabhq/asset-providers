@@ -1,0 +1,15 @@
+{
+  "id": "ast_demo_delivery",
+  "name": "WH/OUT/00041",
+  "external_id": "41",
+  "fields": {
+    "name": "WH/OUT/00041",
+    "record_id": "41",
+    "kind": "Outgoing Delivery",
+    "partner": "Acme Corporation",
+    "state": "assigned",
+    "origin": "S00073",
+    "scheduled": "2026-12-26",
+    "url": "https://demo.odoo.com/odoo/stock.picking/41"
+  }
+}

@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 export interface DiscoveredTool {
   name: string;
   description?: string;
-  role?: "browse";
+  role?: "browse" | "health";
   forType?: string;
   readOnly?: boolean;
   requiresApproval?: boolean;
@@ -46,12 +46,15 @@ async function readSceneLayout(folder: string): Promise<ProviderFolder> {
   if (!id) throw new Error("scene.json needs provider.id");
   const tools: DiscoveredTool[] = [];
 
-  const assetsDir = join(folder, "assets");
-  const typeIds = existsSync(assetsDir) ? readdirSync(assetsDir).filter((n) => statSync(join(assetsDir, n)).isDirectory()).sort() : [];
+  const cellsDir = existsSync(join(folder, "cells")) ? join(folder, "cells") : join(folder, "assets");
+  const cellRootName = existsSync(join(folder, "cells")) ? "cells" : "assets";
+  const typeIds = existsSync(cellsDir) ? readdirSync(cellsDir).filter((n) => statSync(join(cellsDir, n)).isDirectory()).sort() : [];
   for (const typeId of typeIds) {
-    const browse = join(assetsDir, typeId, "browse.ts");
+    const browse = join(cellsDir, typeId, "browse.ts");
     if (existsSync(browse)) tools.push({ name: `${id}_browse_${typeId}`, role: "browse", forType: typeId, impl: { kind: "module", path: browse } });
-    const toolsDir = join(assetsDir, typeId, "tools");
+    const health = join(cellsDir, typeId, "health.ts");
+    if (typeId === "account" && existsSync(health)) tools.push({ name: `${id}_health`, role: "health", readOnly: true, impl: { kind: "module", path: health } });
+    const toolsDir = join(cellsDir, typeId, "tools");
     if (!existsSync(toolsDir)) continue;
     for (const file of readdirSync(toolsDir).sort()) {
       const path = join(toolsDir, file);
@@ -71,7 +74,7 @@ async function readSceneLayout(folder: string): Promise<ProviderFolder> {
           } else if (d?.__daslab === "tool") {
             tools.push({ name: d.name ?? defaultName(id, typeId, file), description: d.description, readOnly: d.readOnly, requiresApproval: d.requiresApproval, inputSchema: d.inputSchema ?? { type: "object", properties: d.input ?? {}, ...(d.required?.length ? { required: d.required } : {}) }, impl: { kind: "module", path } });
           } else if (d?.__daslab === "browse") {
-            throw new Error(`${path}: defineBrowse belongs in assets/${typeId}/browse.ts`);
+            throw new Error(`${path}: defineBrowse belongs in ${cellRootName}/${typeId}/browse.ts`);
           } else {
             throw new Error(`${path}: default export must be defineTool(...) or a function`);
           }

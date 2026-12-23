@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14151a;--ink:#ecebe6;--muted:#9a9890;--rule:#2c2e36;--card:#1b1d23;--accent:#9b6b8e;--ok:#4ade80;--bad:#f87171}
+@media (prefers-color-scheme: light){:root{--bg:#faf9f6;--ink:#1a1a18;--muted:#6b6a63;--rule:#ddd9cf;--card:#fffefb;--accent:#714B67;--ok:#16a34a;--bad:#dc2626}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+font:13.5px/1.45 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:16px;margin:0;font-weight:640}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.pill.purchase,.pill.done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.cancel{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.total{font-size:22px;font-weight:660;margin:6px 0 2px}
+.sub{font-size:12.5px;color:var(--muted)}
+.lines{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px;display:grid;gap:4px;font-size:12px}
+.line{display:flex;justify-content:space-between;gap:8px}.line span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+</style></head><body>
+<div class="top"><h1 id="name">Purchase Order</h1><span class="pill" id="state">—</span></div>
+<div class="total" id="total">—</div>
+<div class="sub" id="sub"></div>
+<div class="lines" id="lines" hidden></div>
+<script>
+(function(){
+const A = window.__CELL__ || window.__ASSET__ || {}, F = A.fields || {};
+const $ = id => document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(d){
+  $("name").textContent = d.name || A.name || "Purchase Order";
+  $("state").textContent = d.state || "—";
+  $("state").className = "pill " + String(d.rawState || d.state || "").toLowerCase();
+  $("total").textContent = d.total || "—";
+  $("sub").textContent = [d.vendor, d.planned ? "ETA " + d.planned : "", d.live ? "live" : ""].filter(Boolean).join(" · ");
+  if (Array.isArray(d.lines) && d.lines.length) {
+    $("lines").innerHTML = d.lines.slice(0, 4).map(l =>
+      '<div class="line"><span>'+esc(l.qty + "× " + (l.product || l.name))+'</span><b>'+esc(l.subtotal_formatted || l.subtotal)+'</b></div>'
+    ).join("");
+    $("lines").hidden = false;
+  }
+}
+render(F);
+const CTX = window.__DASLAB_WIDGET_CTX__;
+const recId = Number(F.record_id || A.external_id);
+if (CTX && CTX.widgetSession && recId) (async () => {
+  try {
+    const r = await fetch((CTX.host||"")+"/widget/sdk/call?ws="+encodeURIComponent(CTX.widgetSession),{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({asset_id:CTX.assetId,provider:"odoo",tool:"odoo_get_purchase_order",input:{id:recId}})});
+    if (!r.ok) return;
+    let res = (await r.json()).result;
+    if (res && res.content && res.content[0]) res = JSON.parse(res.content[0].text);
+    const po = res && res.purchase_order;
+    if (!po) return;
+    render({
+      name: po.name,
+      state: po.state_label || po.state,
+      rawState: po.state,
+      total: po.total_formatted,
+      vendor: po.vendor,
+      planned: (po.date_planned || "").slice(0, 10),
+      lines: po.lines || [],
+      live: true,
+    });
+  } catch {}
+})();
+})();
+</script>
+</body></html>

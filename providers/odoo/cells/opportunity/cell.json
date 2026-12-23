@@ -1,0 +1,28 @@
+{
+  "name": "Opportunity",
+  "namePlural": "Opportunities & Leads",
+  "description": "A CRM lead or pipeline opportunity in Odoo (crm.lead).",
+  "icon": "chart.line.uptrend.xyaxis",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Opportunity", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "customer", "label": "Customer", "type": "string" },
+    { "key": "stage", "label": "Stage", "type": "string" },
+    { "key": "revenue", "label": "Expected Revenue", "type": "string" },
+    { "key": "probability", "label": "Probability", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{stage}} · {{revenue}}" },
+    "card": { "subtitle": ["{{customer}}", "{{probability}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.revenue}}",
+    "label": "{{name}}",
+    "icon": "chart.line.uptrend.xyaxis",
+    "url": "{{fields.url}}"
+  }
+}

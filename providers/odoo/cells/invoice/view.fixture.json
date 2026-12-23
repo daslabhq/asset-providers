@@ -1,0 +1,16 @@
+{
+  "id": "ast_demo_invoice",
+  "name": "INV/2026/00010",
+  "external_id": "10",
+  "fields": {
+    "name": "INV/2026/00010",
+    "record_id": "10",
+    "partner": "Acme Corporation",
+    "move_type": "Customer Invoice",
+    "payment_state": "not_paid",
+    "total": "14,900.00 USD",
+    "due": "14,900.00 USD",
+    "due_date": "2027-01-22",
+    "url": "https://demo.odoo.com/odoo/account.move/10"
+  }
+}

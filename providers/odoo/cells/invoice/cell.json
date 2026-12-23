@@ -1,0 +1,30 @@
+{
+  "name": "Invoice",
+  "namePlural": "Invoices & Bills",
+  "description": "A customer invoice, credit note, or vendor bill in Odoo (account.move).",
+  "icon": "doc.text",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Number", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "partner", "label": "Partner", "type": "string" },
+    { "key": "move_type", "label": "Type", "type": "string" },
+    { "key": "payment_state", "label": "Payment", "type": "string" },
+    { "key": "total", "label": "Total", "type": "string" },
+    { "key": "due", "label": "Amount Due", "type": "string" },
+    { "key": "due_date", "label": "Due Date", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{partner}} · {{total}}" },
+    "card": { "subtitle": ["{{payment_state}}", "Due {{due_date}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.due}}",
+    "label": "{{name}}",
+    "icon": "doc.text",
+    "url": "{{fields.url}}"
+  }
+}

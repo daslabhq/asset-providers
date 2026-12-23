@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_opportunity",
+  "name": "Warehouse Retrofit — Phase 2",
+  "external_id": "31",
+  "fields": {
+    "name": "Warehouse Retrofit — Phase 2",
+    "record_id": "31",
+    "customer": "Acme Corporation",
+    "stage": "Proposition",
+    "revenue": "48,000.00 USD",
+    "probability": "65%",
+    "url": "https://demo.odoo.com/odoo/crm.lead/31"
+  }
+}

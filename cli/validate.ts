@@ -75,61 +75,83 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
     validateOAuthConfig(prov?.auth?.oauth, "provider.auth.oauth", err);
   }
 
+  // cells/ (canonical) or assets/ (legacy)
+  const cellRoot = existsSync(join(folder, "cells")) ? "cells" : "assets";
+  const findManifest = (typeId: string): string | null => {
+    const c = `${cellRoot}/${typeId}/cell.json`;
+    if (existsSync(join(folder, c))) return c;
+    const a = `${cellRoot}/${typeId}/asset.json`;
+    if (existsSync(join(folder, a))) return a;
+    return null;
+  };
+
   // account
-  const account = existsSync(join(folder, "assets/account/asset.json")) ? parse(folder, "assets/account/asset.json", err) : {};
+  const accountRel = findManifest("account");
+  const account = accountRel ? parse(folder, accountRel, err) : {};
   if (authType === "api_key") {
     const cf = prov.auth?.credentialField ?? "api_key";
     const ids = new Set<string>();
     for (const f of account?.fields ?? []) {
-      if (!f.id || !f.label) err("assets/account/asset.json fields need 'id' and 'label'");
+      if (!f.id || !f.label) err(`${accountRel ?? `${cellRoot}/account/cell.json`} fields need 'id' and 'label'`);
       if (ids.has(f.id)) err(`duplicate account field '${f.id}'`);
       ids.add(f.id);
     }
-    if (account?.fields?.length && !ids.has(cf)) err(`assets/account/asset.json fields must include the credentialField '${cf}'`);
-    if (!account?.fields?.length && !account?.keyDescription) err("api_key providers should declare assets/account/asset.json with fields or keyDescription");
+    if (account?.fields?.length && !ids.has(cf)) err(`${accountRel ?? `${cellRoot}/account/cell.json`} fields must include the credentialField '${cf}'`);
+    if (!account?.fields?.length && !account?.keyDescription) err(`api_key providers should declare ${cellRoot}/account/cell.json with fields or keyDescription`);
   }
 
   // resource types
-  const assetsDir = join(folder, "assets");
-  const typeIds = existsSync(assetsDir) ? readdirSync(assetsDir).filter((n) => statSync(join(assetsDir, n)).isDirectory()) : [];
+  const cellsDir = join(folder, cellRoot);
+  const typeIds = existsSync(cellsDir) ? readdirSync(cellsDir).filter((n) => statSync(join(cellsDir, n)).isDirectory()) : [];
   for (const typeId of typeIds) {
     if (typeId === "account") continue;
-    if (!/^[a-z0-9_]+$/.test(typeId)) err(`asset type folder '${typeId}' must be lowercase (underscores OK)`);
-    const def = parse(folder, `assets/${typeId}/asset.json`, err);
-    if (def && !def.name) err(`assets/${typeId}/asset.json missing 'name'`);
-    if (def?.parent && !typeIds.includes(def.parent)) err(`assets/${typeId} parent '${def.parent}' has no folder`);
-    for (const f of def?.fields ?? []) if (!f.key || !f.label) err(`assets/${typeId}/asset.json has a field without key/label`);
-    if (def?.tile && !["image", "metric"].includes(def.tile.type)) err(`assets/${typeId} tile.type must be image or metric`);
+    if (!/^[a-z0-9_]+$/.test(typeId)) err(`cell type folder '${typeId}' must be lowercase (underscores OK)`);
+    const rel = findManifest(typeId) ?? `${cellRoot}/${typeId}/cell.json`;
+    const def = parse(folder, rel, err);
+    if (def && !def.name) err(`${rel} missing 'name'`);
+    if (def?.parent && !typeIds.includes(def.parent)) err(`${cellRoot}/${typeId} parent '${def.parent}' has no folder`);
+    for (const f of def?.fields ?? []) if (!f.key || !f.label) err(`${rel} has a field without key/label`);
+    if (def?.tile && !["image", "metric"].includes(def.tile.type)) err(`${cellRoot}/${typeId} tile.type must be image or metric`);
+    const fixtureRel = `${cellRoot}/${typeId}/view.fixture.json`;
+    if (existsSync(join(folder, fixtureRel))) parse(folder, fixtureRel, err);
   }
 
   // tools (imports module tools for their metadata)
+  const MUTATING_VERBS = /^(create|update|delete|remove|confirm|post|validate|cancel|send|approve|close|archive|move|assign|set|write|call_method)(_|$)/;
   const prov2 = await readProviderFolder(folder);
   const names = new Set<string>();
   for (const t of prov2.tools) {
     if (names.has(t.name)) err(`duplicate tool name '${t.name}'`);
     names.add(t.name);
     if (!/^[a-z0-9_]+$/.test(t.name)) err(`tool name '${t.name}' must be lowercase with underscores`);
-    if (t.role !== "browse" && !t.description) err(`tool '${t.name}' has no description`);
+    if (t.role !== "browse" && t.role !== "health" && !t.description) err(`tool '${t.name}' has no description`);
     if (t.inputSchema && (t.inputSchema as any).type !== "object") err(`tool '${t.name}' inputSchema.type must be "object"`);
     if (t.impl.kind === "http_call" && (!t.impl.call.method || !t.impl.call.url)) err(`tool '${t.name}' http_call needs method and url`);
     if (t.impl.kind === "module") checkImportsResolve(folder, t.impl.path, err);
-  }
-  const resourceTypesWithoutBrowse = typeIds.filter((ty) => ty !== "account" && !existsSync(join(assetsDir, ty, "browse.ts")));
-  if (resourceTypesWithoutBrowse.length && !existsSync(join(folder, "browse.ts"))) {
-    err(`no browse for asset type(s) ${resourceTypesWithoutBrowse.join(", ")} — add assets/<type>/browse.ts or a root browse.ts`);
-  }
-
-  // kb
-  if (existsSync(join(folder, "kb"))) {
-    for (const f of readdirSync(join(folder, "kb"))) {
-      if (!f.endsWith(".md")) { err(`kb/${f} is not markdown`); continue; }
-      const slug = f.replace(/\.md$/, "");
-      if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) err(`kb/${f}: slug must be lowercase kebab-case`);
-      const text = readFileSync(join(folder, "kb", f), "utf-8");
-      if (!/^#\s+\S/m.test(text) && !/^title:/m.test(text)) err(`kb/${f} needs an H1 or front-matter title`);
+    // Approval-gate lint: mutating tools must explicitly declare requiresApproval: true (or readOnly: true if misnamed read).
+    if (t.role !== "browse" && t.role !== "health") {
+      const stem = t.name.startsWith(`${prov.id}_`) ? t.name.slice(prov.id.length + 1) : t.name;
+      if (MUTATING_VERBS.test(stem) && !t.requiresApproval && !t.readOnly) {
+        err(`tool '${t.name}' looks mutating — set requiresApproval: true (or readOnly: true if it never writes)`);
+      }
     }
   }
-  if (existsSync(join(folder, "docs"))) err("'docs/' is not a thing — the knowledge base is kb/*.md");
+  const resourceTypesWithoutBrowse = typeIds.filter((ty) => ty !== "account" && !existsSync(join(cellsDir, ty, "browse.ts")));
+  if (resourceTypesWithoutBrowse.length && !existsSync(join(folder, "browse.ts"))) {
+    err(`no browse for cell type(s) ${resourceTypesWithoutBrowse.join(", ")} — add ${cellRoot}/<type>/browse.ts or a root browse.ts`);
+  }
+
+  // docs/ (canonical) or kb/ (legacy)
+  for (const docsDirName of ["docs", "kb"]) {
+    if (!existsSync(join(folder, docsDirName))) continue;
+    for (const f of readdirSync(join(folder, docsDirName))) {
+      if (!f.endsWith(".md")) { err(`${docsDirName}/${f} is not markdown`); continue; }
+      const slug = f.replace(/\.md$/, "");
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) err(`${docsDirName}/${f}: slug must be lowercase kebab-case`);
+      const text = readFileSync(join(folder, docsDirName, f), "utf-8");
+      if (!/^#\s+\S/m.test(text) && !/^title:/m.test(text)) err(`${docsDirName}/${f} needs an H1 or front-matter title`);
+    }
+  }
 }
 
 function checkImportsResolve(folder: string, path: string, err: (s: string) => void) {

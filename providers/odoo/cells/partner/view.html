@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14151a;--ink:#ecebe6;--muted:#9a9890;--rule:#2c2e36;--card:#1b1d23;--accent:#9b6b8e}
+@media (prefers-color-scheme: light){:root{--bg:#faf9f6;--ink:#1a1a18;--muted:#6b6a63;--rule:#ddd9cf;--card:#fffefb;--accent:#714B67}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+font:13.5px/1.45 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:16px;margin:0;font-weight:640;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);flex:none}
+.rows{margin-top:10px;display:grid;gap:4px;font-size:12.5px}
+.row{display:flex;gap:8px;color:var(--muted)}.row b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{margin-top:10px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:8px}
+</style></head><body>
+<div class="top"><h1 id="name">Contact</h1><span class="pill" id="kind">Contact</span></div>
+<div class="rows" id="rows"></div>
+<div class="foot"><span id="id"></span><span id="status"></span></div>
+<script>
+(function(){
+const A = window.__CELL__ || window.__ASSET__ || {}, F = A.fields || {};
+const $ = id => document.getElementById(id);
+function render(d){
+  $("name").textContent = d.name || A.name || "Contact";
+  $("kind").textContent = d.kind || (d.is_company ? "Company" : "Contact");
+  const lines = [];
+  if (d.email) lines.push(["Email", d.email]);
+  if (d.phone) lines.push(["Phone", d.phone]);
+  if (d.location) lines.push(["Location", d.location]);
+  if (d.vat) lines.push(["Tax ID", d.vat]);
+  $("rows").innerHTML = lines.map(([k,v]) => '<div class="row"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join("");
+  $("id").textContent = d.record_id ? "res.partner #" + d.record_id : "";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render(F);
+const CTX = window.__DASLAB_WIDGET_CTX__;
+const recId = Number(F.record_id || A.external_id);
+if (CTX && CTX.widgetSession && recId) (async () => {
+  try {
+    const r = await fetch((CTX.host||"")+"/widget/sdk/call?ws="+encodeURIComponent(CTX.widgetSession),{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({asset_id:CTX.assetId,provider:"odoo",tool:"odoo_get_partner",input:{id:recId}})});
+    if (!r.ok) return;
+    let res = (await r.json()).result;
+    if (res && res.content && res.content[0]) res = JSON.parse(res.content[0].text);
+    const p = res && res.partner;
+    if (!p) return;
+    render({
+      name: p.name,
+      record_id: String(p.id),
+      kind: p.is_company ? "Company" : (p.company || "Individual"),
+      email: p.email,
+      phone: p.phone,
+      location: [p.city, p.country].filter(Boolean).join(", "),
+      vat: p.vat,
+    });
+    $("status").textContent = "live";
+  } catch {}
+})();
+})();
+</script>
+</body></html>

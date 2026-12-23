@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_sales_order",
+  "name": "S00073",
+  "external_id": "73",
+  "fields": {
+    "name": "S00073",
+    "record_id": "73",
+    "customer": "Acme Corporation",
+    "state": "sale",
+    "total": "14,900.00 USD",
+    "date": "2026-12-23",
+    "url": "https://demo.odoo.com/odoo/sale.order/73"
+  }
+}

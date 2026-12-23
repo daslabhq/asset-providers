@@ -1,0 +1,28 @@
+{
+  "name": "Sales Order",
+  "namePlural": "Sales Orders",
+  "description": "A quotation or confirmed sales order in Odoo (sale.order).",
+  "icon": "cart",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Order", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "customer", "label": "Customer", "type": "string" },
+    { "key": "state", "label": "State", "type": "string" },
+    { "key": "total", "label": "Total", "type": "string" },
+    { "key": "date", "label": "Order Date", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{customer}} · {{total}}" },
+    "card": { "subtitle": ["{{customer}}", "{{state}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.total}}",
+    "label": "{{name}}",
+    "icon": "cart",
+    "url": "{{fields.url}}"
+  }
+}

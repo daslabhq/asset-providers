@@ -6,14 +6,21 @@
       "name": "asset-providers",
       "dependencies": {
         "@daslabhq/asset-provider": "workspace:*",
+        "@daslabhq/integration": "workspace:*",
       },
     },
     "packages/asset-provider": {
       "name": "@daslabhq/asset-provider",
       "version": "0.1.0",
     },
+    "packages/integration": {
+      "name": "@daslabhq/integration",
+      "version": "0.1.0",
+    },
   },
   "packages": {
     "@daslabhq/asset-provider": ["@daslabhq/asset-provider@workspace:packages/asset-provider"],
+
+    "@daslabhq/integration": ["@daslabhq/integration@workspace:packages/integration"],
   }
 }

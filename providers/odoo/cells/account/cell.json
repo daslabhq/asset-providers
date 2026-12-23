@@ -1,0 +1,42 @@
+{
+  "name": "Odoo Instance",
+  "namePlural": "Odoo Instances",
+  "description": "An Odoo Online, Odoo.sh, or self-hosted Odoo ERP database.",
+  "icon": "building.2.crop.circle",
+  "fields": [
+    {
+      "id": "display_name",
+      "label": "Display name",
+      "placeholder": "Acme Production ERP",
+      "description": "Optional label when connecting multiple Odoo databases or companies"
+    },
+    {
+      "id": "base_url",
+      "label": "Instance URL",
+      "required": true,
+      "placeholder": "https://mycompany.odoo.com",
+      "description": "Base URL of your Odoo server (Odoo Online, Odoo.sh, or self-hosted)"
+    },
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "secret": true,
+      "required": true,
+      "description": "Generated in Odoo under Preferences → Account Security → API Keys (inherits that user's exact access rights)"
+    },
+    {
+      "id": "database",
+      "label": "Database name",
+      "placeholder": "mycompany",
+      "description": "Required for Odoo 14–18 JSON-RPC and multi-database hosts (sent as X-Odoo-Database). Optional on single-DB Odoo 19+ hosts"
+    },
+    {
+      "id": "username",
+      "label": "Username (Odoo 14–18 only)",
+      "placeholder": "Leave blank on Odoo 19+ for JSON-2",
+      "description": "Your Odoo login email. Omit on Odoo 19+ to use direct JSON-2 Bearer authentication; set it on Odoo 14–18 or password-authenticated demo databases"
+    }
+  ],
+  "keyDescription": "Create a dedicated integration user in Odoo and generate an API key under Preferences → Account Security → API Keys. External API access on Odoo Online requires a Custom plan (or self-hosted / Odoo.sh).",
+  "dashboardUrl": "https://www.odoo.com/my/databases"
+}

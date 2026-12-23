@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_product",
+  "name": "5kW Hybrid Inverter",
+  "external_id": "108",
+  "fields": {
+    "name": "5kW Hybrid Inverter",
+    "record_id": "108",
+    "sku": "INV-5K-HYB",
+    "price": "1,490.00 USD",
+    "qty_on_hand": "18 units",
+    "category": "Hardware / Inverters",
+    "url": "https://demo.odoo.com/odoo/product.template/108"
+  }
+}

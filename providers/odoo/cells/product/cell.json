@@ -1,0 +1,28 @@
+{
+  "name": "Product",
+  "namePlural": "Products",
+  "description": "A sellable or storable product in Odoo (product.template).",
+  "icon": "shippingbox",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Product", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "sku", "label": "SKU", "type": "string" },
+    { "key": "price", "label": "Sales Price", "type": "string" },
+    { "key": "qty_on_hand", "label": "On Hand", "type": "string" },
+    { "key": "category", "label": "Category", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{price}}" },
+    "card": { "subtitle": ["{{sku}}", "{{qty_on_hand}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.qty_on_hand}}",
+    "label": "{{name}}",
+    "icon": "shippingbox",
+    "url": "{{fields.url}}"
+  }
+}

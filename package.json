@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": ["packages/*"],
   "dependencies": {
-    "@daslabhq/asset-provider": "workspace:*"
+    "@daslabhq/asset-provider": "workspace:*",
+    "@daslabhq/integration": "workspace:*"
   },
   "scripts": {
     "validate": "bun cli/validate.ts providers",

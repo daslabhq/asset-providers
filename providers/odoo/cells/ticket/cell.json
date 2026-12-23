@@ -1,0 +1,28 @@
+{
+  "name": "Support Ticket",
+  "namePlural": "Support Tickets",
+  "description": "A customer support or service ticket in Odoo Helpdesk (helpdesk.ticket).",
+  "icon": "lifepreserver",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "name", "label": "Ticket", "type": "string" },
+    { "key": "record_id", "label": "Odoo ID", "type": "string" },
+    { "key": "customer", "label": "Customer", "type": "string" },
+    { "key": "team", "label": "Team", "type": "string" },
+    { "key": "stage", "label": "Stage", "type": "string" },
+    { "key": "priority", "label": "Priority", "type": "string" },
+    { "key": "url", "label": "Odoo URL", "type": "url" }
+  ],
+  "display": {
+    "list": { "title": "{{name}}", "subtitle": "{{customer}} · {{stage}}" },
+    "card": { "subtitle": ["{{team}}", "{{stage}}"] }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.stage}}",
+    "label": "{{name}}",
+    "icon": "lifepreserver",
+    "url": "{{fields.url}}"
+  }
+}

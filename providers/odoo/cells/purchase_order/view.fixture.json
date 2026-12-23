@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_purchase_order",
+  "name": "P00019",
+  "external_id": "19",
+  "fields": {
+    "name": "P00019",
+    "record_id": "19",
+    "vendor": "Northwind Components",
+    "state": "purchase",
+    "total": "8,250.00 USD",
+    "planned": "2026-12-30",
+    "url": "https://demo.odoo.com/odoo/purchase.order/19"
+  }
+}

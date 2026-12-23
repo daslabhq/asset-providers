@@ -1,0 +1,14 @@
+{
+  "id": "ast_demo_partner",
+  "name": "Acme Corporation",
+  "external_id": "42",
+  "fields": {
+    "name": "Acme Corporation",
+    "record_id": "42",
+    "kind": "Company",
+    "email": "ops@acme.example",
+    "phone": "+1 415 555 0142",
+    "location": "San Francisco, US",
+    "url": "https://demo.odoo.com/odoo/res.partner/42"
+  }
+}

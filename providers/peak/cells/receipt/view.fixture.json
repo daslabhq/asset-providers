@@ -1,0 +1,12 @@
+{
+  "id": "ast_demo_receipt",
+  "name": "DOC202609001",
+  "external_id": "DOC202609001",
+  "fields": {
+    "code": "DOC202609001",
+    "contact_code": "C00002",
+    "issued": "2026-09-25",
+    "total": "฿3,210.00",
+    "url": "https://example.com/document"
+  }
+}

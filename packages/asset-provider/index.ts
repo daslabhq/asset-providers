@@ -7,10 +7,18 @@
  * can find `run`. Inside Daslab the same specifier resolves to this source
  * without node_modules; in a repo checkout, `bun install` links this package.
  */
+/** Short-lived values kept between calls made with the same credential: a session token, say. */
+export interface ToolCache {
+  get(key: string): unknown;
+  /** Keep a JSON value for `ttlSeconds`. It may be dropped sooner, so always be able to make it again. */
+  set(key: string, value: unknown, ttlSeconds: number): void;
+}
 export interface ToolContext<C = Record<string, string>> {
   input: Record<string, unknown>;
   credential: C;
   fetch: typeof fetch;
+  /** Absent where the host keeps nothing between calls. */
+  cache?: ToolCache;
 }
 export interface ToolInputProperty {
   type: string;

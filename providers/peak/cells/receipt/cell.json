@@ -1,0 +1,53 @@
+{
+  "name": "Receipt",
+  "namePlural": "Receipts",
+  "description": "A receipt (ใบเสร็จรับเงิน) in PEAK.",
+  "icon": "checkmark.seal",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "contact_code",
+      "label": "Contact",
+      "type": "string"
+    },
+    {
+      "key": "issued",
+      "label": "Issued",
+      "type": "string"
+    },
+    {
+      "key": "total",
+      "label": "Total",
+      "type": "string"
+    },
+    {
+      "key": "url",
+      "label": "View",
+      "type": "url"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{code}}",
+      "subtitle": "{{contact_code}} · {{total}}"
+    },
+    "card": {
+      "subtitle": [
+        "{{contact_code}}",
+        "Issued {{issued}}"
+      ]
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.total}}",
+    "label": "{{name}}",
+    "icon": "checkmark.seal"
+  }
+}

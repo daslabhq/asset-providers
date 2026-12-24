@@ -1,0 +1,53 @@
+{
+  "name": "Quotation",
+  "namePlural": "Quotations",
+  "description": "A quotation (ใบเสนอราคา) in PEAK.",
+  "icon": "doc.plaintext",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "contact_code",
+      "label": "Contact",
+      "type": "string"
+    },
+    {
+      "key": "issued",
+      "label": "Issued",
+      "type": "string"
+    },
+    {
+      "key": "total",
+      "label": "Total",
+      "type": "string"
+    },
+    {
+      "key": "url",
+      "label": "View",
+      "type": "url"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{code}}",
+      "subtitle": "{{contact_code}} · {{total}}"
+    },
+    "card": {
+      "subtitle": [
+        "{{contact_code}}",
+        "Issued {{issued}}"
+      ]
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.total}}",
+    "label": "{{name}}",
+    "icon": "doc.plaintext"
+  }
+}

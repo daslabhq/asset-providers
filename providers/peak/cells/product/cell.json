@@ -1,0 +1,37 @@
+{
+  "name": "Product",
+  "namePlural": "Products",
+  "description": "A product in PEAK.",
+  "icon": "shippingbox",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "string"
+    },
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "peak_id",
+      "label": "PEAK ID",
+      "type": "string"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{name}}",
+      "subtitle": "{{code}}"
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.code}}",
+    "label": "{{name}}",
+    "icon": "shippingbox"
+  }
+}

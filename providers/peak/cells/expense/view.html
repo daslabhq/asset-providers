@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14151a;--ink:#ecebe6;--muted:#9a9890;--rule:#2c2e36;--card:#1b1d23;--accent:#9a9bf7;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+@media (prefers-color-scheme: light){:root{--bg:#faf9f6;--ink:#1a1a18;--muted:#6b6a63;--rule:#ddd9cf;--card:#fffefb;--accent:#5153d6;--ok:#15803d;--warn:#b45309;--bad:#dc2626}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;justify-content:center;font:13.5px/1.45 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:16px;margin:0;font-weight:640;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--accent);background:color-mix(in srgb,currentColor 16%,transparent)}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-width:0}
+.kpi span{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{display:block;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.foot{margin-top:10px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"><h1 id="title"></h1><span class="pill" id="pill" hidden></span></div>
+<div class="kpis" id="kpis"></div>
+<div class="foot"><span id="left"></span><span id="right"></span></div>
+<script>
+(function(){
+const TOOL = "peak_get_document", INPUT = (f, a) => ({document_type: "expenses", code: f.code || a.external_id});
+const A = window.__CELL__ || window.__ASSET__ || {}, F = A.fields || {};
+const $ = id => document.getElementById(id);
+const money = (n, sign) => typeof n === "number" ? sign + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}) : "";
+const day = d => String(d || "").replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+const join = parts => parts.filter(Boolean).join(" · ");
+function render(d){
+  $("title").textContent = d.title || A.name || "";
+  $("pill").textContent = d.pill || ""; $("pill").hidden = !d.pill; $("pill").className = "pill " + (d.tone || "");
+  $("kpis").replaceChildren(...d.kpis.filter(k => k[1]).map(([label, value]) => {
+    const box = document.createElement("div"), l = document.createElement("span"), v = document.createElement("strong");
+    box.className = "kpi"; l.textContent = label; v.textContent = value; box.append(l, v); return box;
+  }));
+  $("left").textContent = d.left || ""; $("right").textContent = d.right || "";
+}
+function pinned(){
+  return {title: F.code, kpis: [["Total", F.total], ["Still owed", F.due]], left: F.contact_code, right: F.issued};
+}
+function live(res){
+  const d = res.document;
+  if (!d) return null;
+  // Another currency goes without a sign: PEAK sends it as a number only.
+  const baht = n => money(n, d.currency && d.currency.currencyId ? "" : "฿");
+  const owed = true, voided = d.isVoid === 1, draft = d.status === "Draft";
+  const paid = owed && !draft && d.remainAmount === 0;
+  const state = voided ? ["Voided", "bad"] : draft ? ["Draft", ""] : paid ? ["Paid", "ok"] : owed && d.remainAmount > 0 ? ["Owed", "warn"] : [d.status === "Approve" ? "Approved" : d.status, "ok"];
+  return {title: d.code, pill: state[0], tone: state[1],
+    kpis: [["Total", baht(d.netAmount)], ["Still owed", baht(d.remainAmount)]],
+    left: d.contactCode, right: join([d.dueDate ? "Due " + day(d.dueDate) : day(d.issuedDate), "live"])};
+}
+render(pinned());
+const CTX = window.__DASLAB_WIDGET_CTX__;
+if (CTX && CTX.widgetSession) (async () => {
+  try {
+    const r = await fetch((CTX.host || "") + "/widget/sdk/call?ws=" + encodeURIComponent(CTX.widgetSession), {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({asset_id: CTX.assetId, provider: "peak", tool: TOOL, input: INPUT(F, A)})});
+    if (!r.ok) return;
+    let res = (await r.json()).result;
+    if (res && res.content && res.content[0]) res = JSON.parse(res.content[0].text);
+    const next = res && live(res);
+    if (next) render(next);
+  } catch {}
+})();
+})();
+</script>
+</body></html>

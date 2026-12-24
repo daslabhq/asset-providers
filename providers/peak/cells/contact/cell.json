@@ -1,0 +1,58 @@
+{
+  "name": "Contact",
+  "namePlural": "Contacts",
+  "description": "A customer or supplier in PEAK.",
+  "icon": "person.crop.rectangle",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "string"
+    },
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "peak_id",
+      "label": "PEAK ID",
+      "type": "string"
+    },
+    {
+      "key": "tax_number",
+      "label": "Tax ID",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "label": "Email",
+      "type": "string"
+    },
+    {
+      "key": "location",
+      "label": "Location",
+      "type": "string"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{name}}",
+      "subtitle": "{{code}}"
+    },
+    "card": {
+      "subtitle": [
+        "{{code}}",
+        "{{location}}"
+      ]
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.code}}",
+    "label": "{{name}}",
+    "icon": "person.crop.rectangle"
+  }
+}

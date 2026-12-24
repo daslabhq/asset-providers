@@ -1,0 +1,28 @@
+{
+  "name": "PEAK",
+  "icon": "doc.text",
+  "color": "6C6DF2",
+  "logo": { "type": "brandfetch", "domain": "peakaccount.com" },
+  "website": {
+    "tagline": "Thai cloud accounting — invoices, expenses, contacts and the chart of accounts as live cells",
+    "description": "Connect PEAK, Thailand's cloud accounting platform, to browse and pin quotations, invoices, receipts, purchase orders, expenses, contacts and products as live cells, and to read billing and credit notes and the chart of accounts. New documents are saved as drafts unless told otherwise, and every write, approval and void pauses for a person.",
+    "category": "finance",
+    "useCases": [
+      "List and search invoices, receipts and expenses by date range and status",
+      "Pin an invoice or expense and see what is still owed on it",
+      "Draft invoices and expenses from upstream systems, then approve them",
+      "Reconcile POS and storefront revenue against the books"
+    ],
+    "public": true,
+    "homeUrl": "https://www.peakaccount.com",
+    "docsUrl": "https://developers.peakaccount.com",
+    "setupUrl": "https://developers.peakaccount.com/reference/peak-api-implementation-go-live-guide"
+  },
+  "provider": {
+    "id": "peak",
+    "auth": { "type": "api_key", "credentialField": "user_token" },
+    "supportsMultipleConnections": true,
+    "instructionText": "Connect your PEAK business with the Connect ID and Connect Key from PEAK, plus the User Token you generate in Settings → External System Connection.",
+    "contextMessage": "You have access to PEAK (Thai cloud accounting). Start with peak_get_business when checking a new connection: it names the business and says whether it is UAT test data. Documents come in families; pass document_type to the document tools and address a document by its code (e.g. IVS202308008) or PEAK id. Lists cover the current calendar year unless you pass date_start and date_end (yyyyMMdd). Amounts are Thai baht unless the document names a currency; remainAmount is what is still owed. peak_create_document saves a draft unless status is 'Approve'; billing notes and credit notes have no draft state and take effect at once. Every write, approval and void requires human approval. PEAK meters calls against a monthly credit balance, so prefer one list call with a date range over many single reads."
+  }
+}

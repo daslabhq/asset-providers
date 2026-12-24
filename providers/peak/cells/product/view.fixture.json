@@ -1,0 +1,10 @@
+{
+  "id": "ast_demo_product",
+  "name": "Ceramic mug",
+  "external_id": "P00015",
+  "fields": {
+    "name": "Ceramic mug",
+    "code": "P00015",
+    "peak_id": ""
+  }
+}

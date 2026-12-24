@@ -1,0 +1,21 @@
+{
+  "name": "Account",
+  "namePlural": "Accounts",
+  "description": "A connected PEAK business.",
+  "icon": "doc.text",
+  "fields": [
+    { "id": "connect_id", "label": "Connect ID", "required": true, "placeholder": "Issued by PEAK", "description": "From PEAK's developer onboarding email (the encrypted toolkit ZIP)" },
+    { "id": "connect_key", "label": "Connect Key", "secret": true, "required": true, "description": "The password paired with your Connect ID" },
+    { "id": "user_token", "label": "User Token", "secret": true, "required": true, "description": "PEAK app → Settings → External System Connection → generate User Token" },
+    {
+      "id": "environment",
+      "label": "Environment",
+      "options": [
+        { "value": "production", "label": "Production" },
+        { "value": "uat", "label": "UAT (test)" }
+      ],
+      "description": "Where PEAK issued these credentials. PEAK sends UAT ones first; they don't work in Production."
+    }
+  ],
+  "dashboardUrl": "https://secure.peakaccount.com"
+}

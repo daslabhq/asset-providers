@@ -1,0 +1,58 @@
+{
+  "name": "Expense",
+  "namePlural": "Expenses",
+  "description": "An expense or supplier bill (ค่าใช้จ่าย) in PEAK.",
+  "icon": "creditcard",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "contact_code",
+      "label": "Contact",
+      "type": "string"
+    },
+    {
+      "key": "issued",
+      "label": "Issued",
+      "type": "string"
+    },
+    {
+      "key": "total",
+      "label": "Total",
+      "type": "string"
+    },
+    {
+      "key": "due",
+      "label": "Still Owed",
+      "type": "string"
+    },
+    {
+      "key": "url",
+      "label": "View",
+      "type": "url"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{code}}",
+      "subtitle": "{{contact_code}} · {{total}}"
+    },
+    "card": {
+      "subtitle": [
+        "{{contact_code}}",
+        "Issued {{issued}}"
+      ]
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.due}}",
+    "label": "{{name}}",
+    "icon": "creditcard"
+  }
+}

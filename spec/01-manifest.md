@@ -73,6 +73,9 @@ resources a person browses and pins.
 }
 ```
 
+A field with `"options": [{ "value": "production", "label": "Production" }, …]`
+is a choice instead of free text. The first option is the default.
+
 ```jsonc
 // assets/widget/asset.json - a resource type
 {
@@ -128,6 +131,10 @@ export default defineTool({
 
 - `import` anything in the provider folder; the tool is bundled at load.
 - `ctx.input`, `ctx.credential` (all account fields), `ctx.fetch`.
+- `ctx.cache?.set(key, value, ttlSeconds)` and `ctx.cache?.get(key)` keep a
+  short-lived value, such as a minted session token, between calls made with
+  the same credential. It may be dropped at any time, and a host may not have
+  one, so always be able to make the value again. At most 24 hours and 16 KB.
 - `requiresApproval: true` on writes pauses the job for a human.
 - `throw` for errors; the message reaches the caller.
 - Code runs in an isolated subprocess with a hard timeout. Module top

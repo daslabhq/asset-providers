@@ -1,0 +1,53 @@
+{
+  "name": "Purchase Order",
+  "namePlural": "Purchase Orders",
+  "description": "A purchase order (ใบสั่งซื้อ) in PEAK.",
+  "icon": "cart",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "string"
+    },
+    {
+      "key": "contact_code",
+      "label": "Contact",
+      "type": "string"
+    },
+    {
+      "key": "issued",
+      "label": "Issued",
+      "type": "string"
+    },
+    {
+      "key": "total",
+      "label": "Total",
+      "type": "string"
+    },
+    {
+      "key": "url",
+      "label": "View",
+      "type": "url"
+    }
+  ],
+  "display": {
+    "list": {
+      "title": "{{code}}",
+      "subtitle": "{{contact_code}} · {{total}}"
+    },
+    "card": {
+      "subtitle": [
+        "{{contact_code}}",
+        "Issued {{issued}}"
+      ]
+    }
+  },
+  "tile": {
+    "type": "metric",
+    "value": "{{fields.total}}",
+    "label": "{{name}}",
+    "icon": "cart"
+  }
+}

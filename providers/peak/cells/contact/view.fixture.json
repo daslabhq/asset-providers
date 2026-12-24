@@ -1,0 +1,13 @@
+{
+  "id": "ast_demo_contact",
+  "name": "Example Trading Co., Ltd.",
+  "external_id": "C00002",
+  "fields": {
+    "name": "Example Trading Co., Ltd.",
+    "code": "C00002",
+    "peak_id": "",
+    "tax_number": "0105560000001",
+    "email": "account@example.com",
+    "location": "Watthana, Bangkok"
+  }
+}

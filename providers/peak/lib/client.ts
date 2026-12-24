@@ -178,8 +178,12 @@ export function withoutVerdict(item: any) {
   return rest;
 }
 
+/** Typed by hand in some forms, so it is read loosely, and never guessed: a wrong host reads like a wrong key. */
 export function environment(credential: PeakCredential): keyof typeof BASE_URLS {
-  return credential?.environment === "uat" ? "uat" : "production";
+  const typed = String(credential?.environment ?? "").trim();
+  if (!typed || /^(prod|live)/i.test(typed)) return "production";
+  if (/^(uat|test|sandbox)/i.test(typed)) return "uat";
+  throw new Error(`Environment '${typed}' is not one PEAK has. Use production or uat.`);
 }
 
 function refOf(ref: Ref): { id: string } | { code: string } {
@@ -198,29 +202,23 @@ function describeRef(ref: Ref): string {
 // Session: the Client-Token, and how this Connect ID signs
 // ════════════════════════════════════════════════════════════════════
 
-type SignatureEncoding = "base64" | "hex";
+type SignatureEncoding = "hex" | "base64";
+type KeyField = "connectKey" | "password";
 
 interface Session {
   clientToken: string;
   encoding: SignatureEncoding;
 }
 
-interface MintAttempt {
-  encoding: SignatureEncoding;
-  keyField: "connectKey" | "password";
-}
-
 /**
- * PEAK never names the signature's encoding, and its docs disagree on what the
- * Connect Key is called: the API reference says connectKey, the Client Token
- * guide says password. Most likely first.
+ * PEAK never names the signature's encoding. Its UAT host takes hex and refuses
+ * base64 ("TimeSignature Unauthorized"); base64 stays as the fallback in case
+ * production differs.
  */
-const MINT_ATTEMPTS: MintAttempt[] = [
-  { encoding: "base64", keyField: "connectKey" },
-  { encoding: "hex", keyField: "connectKey" },
-  { encoding: "base64", keyField: "password" },
-  { encoding: "hex", keyField: "password" },
-];
+const ENCODINGS: SignatureEncoding[] = ["hex", "base64"];
+
+/** What the Connect Key is called: the API reference says connectKey, the Client Token guide password. */
+const KEY_FIELDS: KeyField[] = ["connectKey", "password"];
 
 /** Half an hour short of the token's 24 hours. */
 const SESSION_TTL_SECONDS = 23.5 * 60 * 60;
@@ -233,33 +231,52 @@ function sessionKey(ctx: PeakContext): string {
   return `session:${environment(ctx.credential)}:${ctx.credential.connect_id}`;
 }
 
-/** Mint a Client-Token, trying each way of asking until PEAK accepts one. */
+/** Mint a Client-Token, asking another way only where that could help. */
 async function openSession(ctx: PeakContext): Promise<Session> {
-  const reasons = new Set<string>();
-  for (const attempt of MINT_ATTEMPTS) {
-    const { token, reason, final } = await mint(ctx.credential, attempt);
-    if (token) {
-      const session: Session = { clientToken: token, encoding: attempt.encoding };
-      ctx.cache?.set(sessionKey(ctx), session, SESSION_TTL_SECONDS);
-      return session;
+  let refusal = "";
+  for (const encoding of ENCODINGS) {
+    for (const keyField of KEY_FIELDS) {
+      const { token, reason, final } = await mint(ctx.credential, encoding, keyField);
+      if (token) {
+        const session: Session = { clientToken: token, encoding };
+        ctx.cache?.set(sessionKey(ctx), session, SESSION_TTL_SECONDS);
+        return session;
+      }
+      if (final) throw mintError(ctx, reason);
+      refusal = reason;
+      if (refusesSignature(reason)) break;
     }
-    reasons.add(reason);
-    if (final) break;
+    // A signature PEAK read leaves the credentials themselves to blame.
+    if (!refusesSignature(refusal)) break;
   }
-  throw new Error(
-    `PEAK did not issue a client token (${environment(ctx.credential)}): ${[...reasons].join("; ")}. ` +
-      "Check the Connect ID, Connect Key and Environment on the account.",
+  throw mintError(ctx, refusal);
+}
+
+function refusesSignature(reason: string): boolean {
+  return /signature/i.test(reason);
+}
+
+function mintError(ctx: PeakContext, reason: string): Error {
+  const env = environment(ctx.credential);
+  const other = env === "production" ? "uat" : "production";
+  return new Error(
+    `PEAK did not issue a client token (${env}): ${reason}. ` +
+      `Check the Connect ID and Connect Key, and that PEAK issued them for ${env} rather than ${other}.`,
   );
 }
 
 /** `final` means asking another way cannot help: a rate limit or an outage. */
-async function mint(credential: PeakCredential, attempt: MintAttempt): Promise<{ token?: string; reason: string; final?: boolean }> {
+async function mint(
+  credential: PeakCredential,
+  encoding: SignatureEncoding,
+  keyField: KeyField,
+): Promise<{ token?: string; reason: string; final?: boolean }> {
   const connectId = requireText(credential?.connect_id, "connect_id");
   const connectKey = requireText(credential?.connect_key, "connect_key");
   const res = await fetch(`${baseUrl(credential)}/ClientToken`, {
     method: "POST",
-    headers: { ...(await signedHeaders(connectId, attempt.encoding)), "Content-Type": "application/json" },
-    body: JSON.stringify({ PeakClientToken: { connectId, [attempt.keyField]: connectKey } }),
+    headers: { ...(await signedHeaders(connectId, encoding)), "Content-Type": "application/json" },
+    body: JSON.stringify({ PeakClientToken: { connectId, [keyField]: connectKey } }),
   });
   const text = await res.text();
   if (!res.ok) return { reason: `HTTP ${res.status}: ${text.slice(0, 200)}`, final: res.status === 429 || res.status >= 500 };
@@ -328,9 +345,9 @@ function baseUrl(credential: PeakCredential): string {
 }
 
 /**
- * PEAK does not document what a dead Client-Token gets back, so this reads the
- * HTTP status and the message. A bare resCode 403 is not enough: PEAK also uses
- * it for a locked accounting period.
+ * A dead Client-Token gets resCode 600, "Invalid Client Token". The code alone
+ * says too little: PEAK gives 600 for other refusals, and 403 for a locked
+ * accounting period.
  */
 function rejectsClientToken(reply: Reply): boolean {
   if (reply.status === 401 || reply.status === 403) return true;

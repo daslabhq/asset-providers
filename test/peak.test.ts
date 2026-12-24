@@ -36,6 +36,9 @@ const mints = () => sent.filter(isMint);
 const calls = () => sent.filter((r) => !isMint(r));
 const minted = (token: string) => Response.json({ PeakClientToken: { token, ...OK } });
 const invoices = (items: unknown[]) => Response.json({ PeakInvoices: { invoices: items, totalInvoice: items.length, ...OK } });
+const BAD_SIGNATURE = "TimeSignature Unauthorized";
+const BAD_KEY = "API Client Token Validate User Failed.";
+const refusedMint = (resDesc: string) => Response.json({ PeakClientToken: { resCode: "600", resDesc } });
 const hmac = (ts: string, encoding: "hex" | "base64") => createHmac("sha1", "cid").update(ts).digest(encoding);
 
 function context(environment?: string): any {
@@ -55,7 +58,7 @@ describe("session", () => {
     expect(mints()).toHaveLength(1);
     const [call] = calls();
     expect(call!.headers).toMatchObject({ "Client-Token": "token-1", "User-Token": "ut" });
-    expect(call!.headers["Time-Signature"]).toBe(hmac(call!.headers["Time-Stamp"]!, "base64"));
+    expect(call!.headers["Time-Signature"]).toBe(hmac(call!.headers["Time-Stamp"]!, "hex"));
   });
 
   test("works on a host that keeps no cache", async () => {
@@ -71,13 +74,25 @@ describe("session", () => {
 
   test("finds the encoding and field name PEAK accepts, and signs later calls that way", async () => {
     mint = ({ headers, body }) =>
-      body.PeakClientToken.password === "ckey" && headers["Time-Signature"] === hmac(headers["Time-Stamp"]!, "hex")
+      body.PeakClientToken.password === "ckey" && headers["Time-Signature"] === hmac(headers["Time-Stamp"]!, "base64")
         ? minted("token-1")
-        : Response.json({ PeakClientToken: { resCode: "600", resDesc: "TimeSignature Unauthorized" } });
+        : refusedMint(headers["Time-Signature"] === hmac(headers["Time-Stamp"]!, "base64") ? BAD_KEY : BAD_SIGNATURE);
     await run(listDocuments, { document_type: "invoices" });
-    expect(mints()).toHaveLength(4);
+    expect(mints()).toHaveLength(3);
     const call = calls()[0]!;
-    expect(call.headers["Time-Signature"]).toBe(hmac(call.headers["Time-Stamp"]!, "hex"));
+    expect(call.headers["Time-Signature"]).toBe(hmac(call.headers["Time-Stamp"]!, "base64"));
+  });
+
+  test("wrong credentials cost two mints, and the error names the environment to check", async () => {
+    mint = () => refusedMint(BAD_KEY);
+    await expect(run(listDocuments, { document_type: "invoices" })).rejects.toThrow(/\(production\): API Client Token Validate User Failed.*production rather than uat/);
+    expect(mints()).toHaveLength(2);
+  });
+
+  test("reads a typed environment loosely, and never guesses", async () => {
+    for (const typed of ["UAT", " uat (test)", "Test"]) await run(listDocuments, { document_type: "invoices" }, context(typed));
+    expect(new Set(sent.map((r) => r.url.origin + "/api/v1"))).toEqual(new Set([UAT]));
+    await expect(run(listDocuments, { document_type: "invoices" }, context("staging"))).rejects.toThrow("Use production or uat");
   });
 
   test("stops at a rate limit and says which environment refused", async () => {
@@ -90,7 +105,7 @@ describe("session", () => {
     const ctx = context();
     await run(listDocuments, { document_type: "invoices" }, ctx);
     mint = () => minted("token-2");
-    answer = (r) => (r.headers["Client-Token"] === "token-2" ? invoices([INVOICE]) : Response.json({ resCode: "600", resDesc: "Client Token Unauthorized" }));
+    answer = (r) => (r.headers["Client-Token"] === "token-2" ? invoices([INVOICE]) : Response.json({ PeakInvoices: { invoices: [], resCode: "600", resDesc: "Invalid Client Token" } }));
     expect(await run(listDocuments, { document_type: "invoices" }, ctx)).toMatchObject({ count: 1 });
     expect(mints()).toHaveLength(2);
   });
@@ -147,9 +162,9 @@ describe("documents", () => {
   });
 });
 
-test("browse knows a document by its code, since list rows carry no id", async () => {
-  const { items } = await browseInvoices.run({ type: "invoice", search: "", accountId: "", parentId: "" }, context());
-  expect(items[0]).toMatchObject({ id: "IVS1", description: "C1 · ฿321.00 · ฿21.00 owed · 2026-09-25" });
+test("browse knows a document by its code within its business", async () => {
+  const { items } = await browseInvoices.run({ type: "invoice", search: "", accountId: "peak:ast_1", parentId: "" }, context());
+  expect(items[0]).toMatchObject({ id: "ast_1/IVS1", name: "IVS1", description: "C1 · ฿321.00 · ฿21.00 owed · 2026-09-25" });
 });
 
 test("health reports a refusal instead of throwing", async () => {

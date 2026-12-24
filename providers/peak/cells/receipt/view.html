@@ -57,7 +57,7 @@ if (CTX && CTX.widgetSession) (async () => {
   try {
     const r = await fetch((CTX.host || "") + "/widget/sdk/call?ws=" + encodeURIComponent(CTX.widgetSession), {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({asset_id: CTX.assetId, provider: "peak", tool: TOOL, input: INPUT(F, A)})});
+      body: JSON.stringify({asset_id: CTX.assetId, provider: "peak", tool: TOOL, input: {...INPUT(F, A), ...(A.account_id ? {accountId: A.account_id} : {})}})});
     if (!r.ok) return;
     let res = (await r.json()).result;
     if (res && res.content && res.content[0]) res = JSON.parse(res.content[0].text);

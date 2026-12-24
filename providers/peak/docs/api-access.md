@@ -27,6 +27,13 @@ One Connect ID serves every business you connect. One User Token serves exactly
 one business and one user inside it. Tokens are not swappable, so a second
 business means a second connection.
 
+### When another system already uses the Connect ID
+
+A Connect ID issued for a POS or an ERP can mint a second Client-Token here.
+PEAK does not say whether that ends the first system's token. This integration
+mints a new one when its own is refused; ask PEAK whether the other system does,
+or for a Connect ID of your own, before sharing one in production.
+
 ## Generating the User Token
 
 Sign in at `secure.peakaccount.com`, pick the business, then: **ตั้งค่า** →
@@ -62,7 +69,7 @@ to settle in the same email thread rather than assume either way.
 
 Every request carries four headers: `Client-Token`, `User-Token`, `Time-Stamp`
 and `Time-Signature`. The timestamp is UTC+0 as `yyyyMMddHHmmss`. The signature
-is HMAC-SHA1 of that timestamp, keyed by the Connect ID.
+is HMAC-SHA1 of that timestamp, keyed by the Connect ID and written as hex.
 
 The Client-Token itself is minted from the Connect ID and Key, lives 24 hours,
 and is reused between calls. Minting is capped at ten requests a minute, so it

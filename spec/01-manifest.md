@@ -74,7 +74,11 @@ resources a person browses and pins.
 ```
 
 A field with `"options": [{ "value": "production", "label": "Production" }, …]`
-is a choice instead of free text. The first option is the default.
+is a choice instead of free text. The first option is the default. Some hosts
+have a person type it, so read the value loosely.
+
+A `role: "health"` tool that answers `status: "fail"` stops a connection being
+saved as working, and its `output` is what the person reads.
 
 ```jsonc
 // assets/widget/asset.json - a resource type

@@ -10,6 +10,7 @@
     {
       "id": "environment",
       "label": "Environment",
+      "required": true,
       "options": [
         { "value": "production", "label": "Production" },
         { "value": "uat", "label": "UAT (test)" }

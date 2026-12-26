@@ -54,6 +54,24 @@ acme/
 `provider.auth.type` is `"api_key"` or `"none"`. OAuth is not yet
 expressible.
 
+### `provider.onMachine`
+
+For a service that runs on someone's own network. A host that can see such a
+network, through a machine paired with it, uses this to recognise the service,
+reach it, and fill in the connect form:
+
+```jsonc
+"onMachine": {
+  "find": { "mdns": "_home-assistant._tcp" },   // how it announces itself (DNS-SD)
+  "service": "ha",                              // a short name for it; default: the provider id
+  "allow": ["GET /api/*", "POST /api/template"], // the only requests the machine lets through
+  "connect": { "base_url": "http://{address}" } // account fields the host fills in
+}
+```
+
+`allow` is required: list what your tools call and nothing more. An announcement
+is a claim anyone on that network can make, so `connect` never fills in a secret.
+
 ## assets/&lt;type&gt;/asset.json
 
 Every folder under `assets/` is an asset type; its name is the type id

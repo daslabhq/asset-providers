@@ -23,6 +23,12 @@
     "auth": { "type": "api_key", "credentialField": "access_token" },
     "supportsMultipleConnections": true,
     "network": { "fromAccountField": "base_url" },
+    "onMachine": {
+      "find": { "mdns": "_home-assistant._tcp" },
+      "service": "ha",
+      "allow": ["GET /api/*", "POST /api/template"],
+      "connect": { "base_url": "http://{address}" }
+    },
     "instructionText": "Enter the address of your Home Assistant and a long-lived access token from your profile's Security tab. The address must be reachable from where the provider runs.",
     "contextMessage": "You have read-only access to Home Assistant. Start with homeassistant_whoami on a new connection. Find entity ids with homeassistant_list_entities (filter by domain, device_class, area or search) before reading one; never guess an id. A state of 'unavailable' or 'unknown' means there is no reading: say so, never treat it as zero. Always give the unit, and last_reported when freshness matters. Use homeassistant_get_history for trends; its statistics cover the whole period even when the points are thinned. Nothing here controls a device, and it must not be used as a safety alarm."
   }

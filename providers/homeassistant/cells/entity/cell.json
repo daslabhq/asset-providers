@@ -1,0 +1,15 @@
+{
+  "name": "Entity",
+  "namePlural": "Entities",
+  "description": "A sensor, switch or other entity in Home Assistant.",
+  "icon": "sensor",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "entity_id", "label": "Entity ID", "type": "string" },
+    { "key": "reading", "label": "Reading when added", "type": "string" },
+    { "key": "device_class", "label": "Kind", "type": "string" },
+    { "key": "area", "label": "Area", "type": "string" }
+  ],
+  "display": { "list": { "title": "{{name}}", "subtitle": "{{entity_id}}" } }
+}

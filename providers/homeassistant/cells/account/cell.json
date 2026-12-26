@@ -1,0 +1,15 @@
+{
+  "name": "Home Assistant",
+  "namePlural": "Home Assistants",
+  "description": "A Home Assistant instance.",
+  "icon": "house.and.flag",
+  "fields": [
+    { "id": "display_name", "label": "Display name", "placeholder": "Workshop" },
+    { "id": "base_url", "label": "Address", "required": true, "placeholder": "https://example.ui.nabu.casa",
+      "description": "Where Home Assistant answers, without /api" },
+    { "id": "access_token", "label": "Long-lived access token", "secret": true, "required": true,
+      "description": "From your Home Assistant profile, Security tab. It carries that user's rights, so use a separate user" }
+  ],
+  "keyDescription": "In Home Assistant, open your profile, choose Security, and create a long-lived access token.",
+  "dashboardUrl": "https://my.home-assistant.io/redirect/profile/"
+}

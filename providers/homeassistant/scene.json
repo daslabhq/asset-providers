@@ -1,0 +1,29 @@
+{
+  "name": "Home Assistant",
+  "icon": "house.and.flag",
+  "color": "18BCF2",
+  "logo": { "type": "brandfetch", "domain": "home-assistant.io" },
+  "website": {
+    "tagline": "Sensors, switches and cameras from your own Home Assistant, as live cells",
+    "description": "Connect a Home Assistant instance to browse and pin its entities and cameras, read current states, summarize sensor history and read the logbook. Works with everything Home Assistant bridges, including ESPHome, Zigbee, Z-Wave and MQTT devices. Read-only: nothing here switches a device.",
+    "category": "device",
+    "useCases": [
+      "Pin the temperatures, humidity and power readings that matter for a process",
+      "Summarize a sensor over a batch or a shift: lowest, highest, average and time-weighted mean",
+      "Find sensors that are unavailable or have stopped reporting",
+      "Read what happened, and when, from the logbook"
+    ],
+    "public": true,
+    "homeUrl": "https://www.home-assistant.io",
+    "docsUrl": "https://developers.home-assistant.io/docs/api/rest/",
+    "setupUrl": "https://www.home-assistant.io/docs/authentication/#your-account-profile"
+  },
+  "provider": {
+    "id": "homeassistant",
+    "auth": { "type": "api_key", "credentialField": "access_token" },
+    "supportsMultipleConnections": true,
+    "network": { "fromAccountField": "base_url" },
+    "instructionText": "Enter the address of your Home Assistant and a long-lived access token from your profile's Security tab. The address must be reachable from where the provider runs.",
+    "contextMessage": "You have read-only access to Home Assistant. Start with homeassistant_whoami on a new connection. Find entity ids with homeassistant_list_entities (filter by domain, device_class, area or search) before reading one; never guess an id. A state of 'unavailable' or 'unknown' means there is no reading: say so, never treat it as zero. Always give the unit, and last_reported when freshness matters. Use homeassistant_get_history for trends; its statistics cover the whole period even when the points are thinned. Nothing here controls a device, and it must not be used as a safety alarm."
+  }
+}

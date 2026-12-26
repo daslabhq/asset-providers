@@ -1,0 +1,13 @@
+{
+  "name": "Camera",
+  "namePlural": "Cameras",
+  "description": "A camera in Home Assistant.",
+  "icon": "video",
+  "parent": "account",
+  "hasSearch": true,
+  "fields": [
+    { "key": "entity_id", "label": "Entity ID", "type": "string" },
+    { "key": "area", "label": "Area", "type": "string" }
+  ],
+  "display": { "list": { "title": "{{name}}", "subtitle": "{{entity_id}}" } }
+}

@@ -37,6 +37,7 @@ The `polyhaven` example makes this concrete. It declares three asset types over 
 | [`asana`](providers/asana/) | oauth | **Declarative OAuth2**: `auth.oauth` in `scene.json` (authorize/token URLs, scopes, identity extraction, auto-refresh), browsable projects & tasks, approval-gated task mutations, and a `kb/` guide |
 | [`peak`](providers/peak/) | api_key | **A minted session**: signed requests, a client token kept in `ctx.cache`, a choice field for the test and live hosts, nine document families behind one set of tools, drafts by default with separate approve and void |
 | [`guidewheel`](providers/guidewheel/) | api_key | **A tenant-hosted API**: the base URL is itself a credential field, writes are approval-gated, and every tool takes a passthrough so an agent can adapt when the field-level guide is request-only |
+| [`homeassistant`](providers/homeassistant/) | api_key | **A self-hosted instance, read-only**: any entity or camera Home Assistant bridges becomes browseable, and history comes back with statistics over every change plus thinned points that keep their spikes |
 | [`openmeteo`](providers/openmeteo/) | none | `http_call` tools plus one asset type: pin a location, its view shows the weather right now |
 | [`polyhaven`](providers/polyhaven/) | none | The full asset model: three types, searchable browse, typed fields, display templates, one view per type |
 | [`polymarket`](providers/polymarket/) | none | Hierarchy: markets nest under events, browse with search, a market view that fetches live odds |

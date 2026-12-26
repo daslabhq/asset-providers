@@ -140,6 +140,21 @@ It gets `external_id`, `name` and `fields`. Throwing keeps the tile as it last
 was. Where an old value could pass for a current one, a temperature say, catch
 the failure and return a field that says so. Answer within a few seconds.
 
+### `assets/<type>/read.ts`: what a view reads when somebody looks
+
+For what should be shown and not kept, such as a camera's picture. The host runs
+it when the type's `view.html` calls `{provider}_read_{type}`, hands the result to
+that page and stores it nowhere:
+
+```ts
+import { defineRead } from "@daslabhq/asset-provider";
+
+export default defineRead(async ({ external_id }, ctx) => getPicture(ctx.credential, external_id));
+```
+
+It gets the same cell as `enrich.ts` and nothing from the page, so a page can read
+its own cell and no other. What it throws is the sentence the page shows.
+
 ## Tools
 
 A tool is one file under `assets/<type>/tools/`, and **the filename is the

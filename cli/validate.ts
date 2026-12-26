@@ -113,6 +113,7 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
     for (const f of def?.fields ?? []) if (!f.key || !f.label) err(`${rel} has a field without key/label`);
     if (def?.tile && !["image", "metric"].includes(def.tile.type)) err(`${cellRoot}/${typeId} tile.type must be image or metric`);
     if (existsSync(join(cellsDir, typeId, "enrich.ts")) && !def?.tile && !existsSync(join(cellsDir, typeId, "view.html"))) err(`${cellRoot}/${typeId}/enrich.ts refreshes a tile, and ${rel} declares none`);
+    if (existsSync(join(cellsDir, typeId, "read.ts")) && !existsSync(join(cellsDir, typeId, "view.html"))) err(`${cellRoot}/${typeId}/read.ts is for a view, and there is no view.html`);
     const fixtureRel = `${cellRoot}/${typeId}/view.fixture.json`;
     if (existsSync(join(folder, fixtureRel))) parse(folder, fixtureRel, err);
   }

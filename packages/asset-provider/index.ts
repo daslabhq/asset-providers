@@ -90,6 +90,17 @@ export function defineEnrich<C = Record<string, string>>(
   return { __daslab: "enrich" as const, run };
 }
 
+/**
+ * What a cell's view.html shows that must not be kept: read when somebody looks,
+ * handed to that page, stored nowhere. A camera's picture. It gets the cell and
+ * nothing from the page, so a page can read its own cell and no other.
+ */
+export function defineRead<C = Record<string, string>>(
+  run: (cell: EnrichArgs, ctx: ToolContext<C>) => Promise<Record<string, unknown>> | Record<string, unknown>,
+) {
+  return { __daslab: "read" as const, run };
+}
+
 /** A view rendered from a pinned asset (the in-app runtime supplies callTool). */
 export function defineView(
   render: (args: {

@@ -116,11 +116,32 @@ export class HomeAssistantError extends Error {
   }
 }
 
-export async function request<T>(
-  credential: HomeAssistantCredential,
-  path: string,
-  options: { method?: "GET" | "POST"; query?: Record<string, string | undefined>; body?: unknown } = {},
-): Promise<T> {
+interface RequestOptions {
+  method?: "GET" | "POST";
+  query?: Record<string, string | undefined>;
+  body?: unknown;
+}
+
+export async function request<T>(credential: HomeAssistantCredential, path: string, options: RequestOptions = {}): Promise<T> {
+  const res = await send(credential, path, options);
+  const isJson = res.headers.get("content-type")?.includes("application/json");
+  return (isJson ? await res.json() : await res.text()) as T;
+}
+
+const MAX_PICTURE_BYTES = 4_000_000;
+
+/** A camera's picture now, near the size asked for when Home Assistant can scale it. */
+export async function getPicture(credential: HomeAssistantCredential, entityId: string): Promise<{ type: string; bytes: Uint8Array }> {
+  const res = await send(credential, `/api/camera_proxy/${encodeURIComponent(checkEntityId(entityId))}`, { query: { width: "1280", height: "720" } });
+  const type = (res.headers.get("content-type") ?? "").split(";")[0]!.trim().replace("image/jpg", "image/jpeg"); // some cameras say jpg
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) throw new Error("Home Assistant sent something that is not a picture.");
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length === 0) throw new Error("The camera sent an empty picture.");
+  if (bytes.length > MAX_PICTURE_BYTES) throw new Error("The camera's picture is too large to show here.");
+  return { type, bytes };
+}
+
+async function send(credential: HomeAssistantCredential, path: string, options: RequestOptions): Promise<Response> {
   const url = new URL(normalizeBaseUrl(credential) + path);
   for (const [k, v] of Object.entries(options.query ?? {})) if (v !== undefined) url.searchParams.set(k, v);
   const res = await fetch(url, {
@@ -135,8 +156,7 @@ export async function request<T>(
     signal: AbortSignal.timeout(9_000),
   });
   if (!res.ok) throw new HomeAssistantError(await explain(res, path), res.status);
-  const isJson = res.headers.get("content-type")?.includes("application/json");
-  return (isJson ? await res.json() : await res.text()) as T;
+  return res;
 }
 
 async function explain(res: Response, path: string): Promise<string> {

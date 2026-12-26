@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import health from "../providers/homeassistant/cells/account/health";
 import browseCameras from "../providers/homeassistant/cells/camera/browse";
+import readCamera from "../providers/homeassistant/cells/camera/read";
 import snapshotLink from "../providers/homeassistant/cells/camera/tools/get_snapshot_link";
 import browseEntities from "../providers/homeassistant/cells/entity/browse";
 import enrichEntity from "../providers/homeassistant/cells/entity/enrich";
@@ -120,5 +121,27 @@ describe("a pinned entity's tile", () => {
     expect(await read("sensor.gone")).toMatchObject({ reading: "Not found" });
     globalThis.fetch = (async () => { throw new Error("refused"); }) as any;
     expect(await read("sensor.still")).toMatchObject({ reading: "Not reachable" });
+  });
+});
+
+describe("a pinned camera's picture", () => {
+  const read = (external_id = "camera.floor") => readCamera.run({ external_id, name: "", fields: {} }, ctx) as Promise<any>;
+  const answer = (body: any, init: ResponseInit) => { globalThis.fetch = (async (input: any, init2: any) => { sent.push({ url: new URL(String(input)), init: init2 }); return new Response(body, init); }) as any; };
+  test("is the bytes Home Assistant sends, with the time, asked for with the account's token", async () => {
+    answer(new Uint8Array([255, 216, 1]), { headers: { "content-type": "image/jpg" } });
+    const { picture, taken_at } = await read();
+    expect(picture).toBe("data:image/jpeg;base64,/9gB");
+    expect(Date.now() - Date.parse(taken_at)).toBeLessThan(5_000);
+    expect(sent[0]!.url.pathname).toBe("/api/camera_proxy/camera.floor");
+    expect(sent[0]!.init.headers.authorization).toBe("Bearer secret-token");
+  });
+  test("is a picture or an error a person can read, never something else", async () => {
+    answer("<script>", { headers: { "content-type": "image/svg+xml" } });
+    await expect(read()).rejects.toThrow("not a picture");
+    answer("", { headers: { "content-type": "image/jpeg" } });
+    await expect(read()).rejects.toThrow("empty picture");
+    answer("", { status: 500 });
+    await expect(read()).rejects.toThrow("not answering");
+    await expect(read("sensor.still")).rejects.toThrow("does not point at a camera");
   });
 });

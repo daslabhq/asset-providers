@@ -140,25 +140,31 @@ It gets `external_id`, `name` and `fields`. Throwing keeps the tile as it last
 was. Where an old value could pass for a current one, a temperature say, catch
 the failure and return a field that says so. Answer within a few seconds.
 
-### `assets/<type>/read.ts`: what a view reads when somebody looks
+### `"is": "camera"`: a type the host already has a cell for
 
-For what should be shown and not kept, such as a camera's picture. The host runs
-it when the type's `view.html` calls `{provider}_read_{type}`, hands the result to
-that page and stores it nowhere:
+A camera needs no page of its own. Say so in its `cell.json`, and adding one makes
+the host's camera cell, with its page, its live video and the tools an agent looks
+through it with:
 
-```ts
-import { defineRead } from "@daslabhq/asset-provider";
-
-export default defineRead(async ({ external_id }, ctx) => getPicture(ctx.credential, external_id));
+```json
+{ "name": "Camera", "is": "camera" }
 ```
 
-It gets the same cell as `enrich.ts` and nothing from the page, so a page can read
-its own cell and no other. What it throws is the sentence the page shows.
+The type then brings only an adapter. `still.ts` gives the picture now:
 
-### `assets/<type>/stream.ts`: where a view's live video is
+```ts
+import { defineStill } from "@daslabhq/asset-provider";
 
-For a cell with video. It returns the request the video comes from, answered with
-motion JPEG: `multipart/x-mixed-replace`, each part with its `Content-Length`.
+export default defineStill(async ({ external_id }, ctx) => ({
+  picture: await getPictureAsDataUrl(ctx.credential, external_id),
+}));
+```
+
+It must be a JPEG, PNG, WebP or GIF. What it throws is the sentence a person reads.
+
+`stream.ts` is for a camera with video. It returns the request the video comes
+from, answered with motion JPEG: `multipart/x-mixed-replace`, each part with its
+`Content-Length`.
 
 ```ts
 import { defineStream } from "@daslabhq/asset-provider";
@@ -169,13 +175,9 @@ export default defineStream(({ external_id }, ctx) => ({
 }));
 ```
 
-The host makes the request and keeps one connection per cell however many people
-watch, so the address and the headers never reach the page. The page gets
-`playCellStream(img, { signal, onFrame })`, which plays the video into an image
-and resolves with the number of pictures when it ends. Play it while the cell is
-open, not on a tile (`?cell=tile` in the page's address), and stop when the page
-is hidden: a camera, and the machine converting its video, work as long as
-somebody watches.
+The host makes the request while somebody has the cell open, and keeps one
+connection per camera however many people watch, so the address and the headers
+never reach a page. A tile shows a still.
 
 ## Tools
 

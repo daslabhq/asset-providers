@@ -113,9 +113,11 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
     for (const f of def?.fields ?? []) if (!f.key || !f.label) err(`${rel} has a field without key/label`);
     if (def?.tile && !["image", "metric"].includes(def.tile.type)) err(`${cellRoot}/${typeId} tile.type must be image or metric`);
     if (existsSync(join(cellsDir, typeId, "enrich.ts")) && !def?.tile && !existsSync(join(cellsDir, typeId, "view.html"))) err(`${cellRoot}/${typeId}/enrich.ts refreshes a tile, and ${rel} declares none`);
-    for (const file of ["read.ts", "stream.ts"]) {
-      if (existsSync(join(cellsDir, typeId, file)) && !existsSync(join(cellsDir, typeId, "view.html"))) err(`${cellRoot}/${typeId}/${file} is for a view, and there is no view.html`);
-    }
+    const has = (file: string) => existsSync(join(cellsDir, typeId, file));
+    if (def?.is !== undefined && def.is !== "camera") err(`${rel} "is" must be "camera"`);
+    if (def?.is === "camera" && !has("still.ts")) err(`${rel} says it is a camera, and there is no still.ts`);
+    if (def?.is === "camera" && has("view.html")) err(`${cellRoot}/${typeId}/view.html is never shown: the host has the camera's page`);
+    if (def?.is !== "camera" && (has("still.ts") || has("stream.ts"))) err(`${cellRoot}/${typeId} has a still.ts or stream.ts, and ${rel} does not say "is": "camera"`);
     const fixtureRel = `${cellRoot}/${typeId}/view.fixture.json`;
     if (existsSync(join(folder, fixtureRel))) parse(folder, fixtureRel, err);
   }

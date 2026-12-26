@@ -3,6 +3,7 @@
   "namePlural": "Cameras",
   "description": "A camera in Home Assistant.",
   "icon": "video",
+  "is": "camera",
   "parent": "account",
   "hasSearch": true,
   "fields": [

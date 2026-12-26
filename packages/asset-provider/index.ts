@@ -90,25 +90,27 @@ export function defineEnrich<C = Record<string, string>>(
   return { __daslab: "enrich" as const, run };
 }
 
+/** One camera, as its integration names it. */
+type CameraArgs = { external_id: string; name: string };
+
 /**
- * What a cell's view.html shows that must not be kept: read when somebody looks,
- * handed to that page, stored nowhere. A camera's picture. It gets the cell and
- * nothing from the page, so a page can read its own cell and no other.
+ * A camera's picture now, for a type whose cell.json says `"is": "camera"`:
+ * an image as a data: URL. What it throws is the sentence a person reads.
  */
-export function defineRead<C = Record<string, string>>(
-  run: (cell: EnrichArgs, ctx: ToolContext<C>) => Promise<Record<string, unknown>> | Record<string, unknown>,
+export function defineStill<C = Record<string, string>>(
+  run: (camera: CameraArgs, ctx: ToolContext<C>) => Promise<{ picture: string }> | { picture: string },
 ) {
-  return { __daslab: "read" as const, run };
+  return { __daslab: "still" as const, run };
 }
 
 /**
- * Where a cell's live video is, for its view.html: a request answered with
- * motion JPEG (multipart, each part with its Content-Length). The host makes it
- * and passes the pictures on to whoever has the cell open, one connection
- * however many watch, so neither the address nor the headers reach the page.
+ * Where a camera's video is: a request answered with motion JPEG (multipart,
+ * each part with its Content-Length). The host makes it and passes the pictures
+ * on, one connection however many watch, so neither the address nor the headers
+ * reach a page.
  */
 export function defineStream<C = Record<string, string>>(
-  run: (cell: EnrichArgs, ctx: ToolContext<C>) => Promise<StreamRequest> | StreamRequest,
+  run: (camera: CameraArgs, ctx: ToolContext<C>) => Promise<StreamRequest> | StreamRequest,
 ) {
   return { __daslab: "stream" as const, run };
 }

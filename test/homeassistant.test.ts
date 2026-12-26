@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import health from "../providers/homeassistant/cells/account/health";
 import browseCameras from "../providers/homeassistant/cells/camera/browse";
-import readCamera from "../providers/homeassistant/cells/camera/read";
+import cameraStill from "../providers/homeassistant/cells/camera/still";
 import streamCamera from "../providers/homeassistant/cells/camera/stream";
 import snapshotLink from "../providers/homeassistant/cells/camera/tools/get_snapshot_link";
 import browseEntities from "../providers/homeassistant/cells/entity/browse";
@@ -125,14 +125,13 @@ describe("a pinned entity's tile", () => {
   });
 });
 
-describe("a pinned camera's picture", () => {
-  const read = (external_id = "camera.floor") => readCamera.run({ external_id, name: "", fields: {} }, ctx) as Promise<any>;
+describe("a camera's picture", () => {
+  const read = (external_id = "camera.floor") => cameraStill.run({ external_id, name: "" }, ctx) as Promise<any>;
   const answer = (body: any, init: ResponseInit) => { globalThis.fetch = (async (input: any, init2: any) => { sent.push({ url: new URL(String(input)), init: init2 }); return new Response(body, init); }) as any; };
-  test("is the bytes Home Assistant sends, with the time, asked for with the account's token", async () => {
+  test("is the bytes Home Assistant sends, asked for with the account's token", async () => {
     answer(new Uint8Array([255, 216, 1]), { headers: { "content-type": "image/jpg" } });
-    const { picture, taken_at } = await read();
+    const { picture } = await read();
     expect(picture).toBe("data:image/jpeg;base64,/9gB");
-    expect(Date.now() - Date.parse(taken_at)).toBeLessThan(5_000);
     expect(sent[0]!.url.pathname).toBe("/api/camera_proxy/camera.floor");
     expect(sent[0]!.init.headers.authorization).toBe("Bearer secret-token");
   });
@@ -147,8 +146,8 @@ describe("a pinned camera's picture", () => {
   });
 });
 
-describe("a pinned camera's video", () => {
-  const video = (external_id: string) => streamCamera.run({ external_id, name: "", fields: {} }, ctx);
+describe("a camera's video", () => {
+  const video = (external_id: string) => streamCamera.run({ external_id, name: "" }, ctx);
   test("is that camera's stream, with the account's token in a header and not in the address", async () => {
     const { url, headers } = await video("camera.floor");
     expect(new URL(url).pathname).toBe("/api/camera_proxy_stream/camera.floor");

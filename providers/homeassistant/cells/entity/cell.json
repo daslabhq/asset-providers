@@ -7,9 +7,10 @@
   "hasSearch": true,
   "fields": [
     { "key": "entity_id", "label": "Entity ID", "type": "string" },
-    { "key": "reading", "label": "Reading when added", "type": "string" },
+    { "key": "reading", "label": "Reading", "type": "string" },
     { "key": "device_class", "label": "Kind", "type": "string" },
     { "key": "area", "label": "Area", "type": "string" }
   ],
-  "display": { "list": { "title": "{{name}}", "subtitle": "{{entity_id}}" } }
+  "display": { "list": { "title": "{{name}}", "subtitle": "{{entity_id}}" } },
+  "tile": { "type": "metric", "value": "{{fields.reading}}", "label": "{{name}}", "icon": "sensor" }
 }

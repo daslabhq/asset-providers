@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 export interface DiscoveredTool {
   name: string;
   description?: string;
-  role?: "browse" | "health";
+  role?: "browse" | "enrich" | "health";
   forType?: string;
   readOnly?: boolean;
   requiresApproval?: boolean;
@@ -52,6 +52,8 @@ async function readSceneLayout(folder: string): Promise<ProviderFolder> {
   for (const typeId of typeIds) {
     const browse = join(cellsDir, typeId, "browse.ts");
     if (existsSync(browse)) tools.push({ name: `${id}_browse_${typeId}`, role: "browse", forType: typeId, impl: { kind: "module", path: browse } });
+    const enrich = join(cellsDir, typeId, "enrich.ts");
+    if (typeId !== "account" && existsSync(enrich)) tools.push({ name: `${id}_enrich_${typeId}`, role: "enrich", forType: typeId, readOnly: true, impl: { kind: "module", path: enrich } });
     const health = join(cellsDir, typeId, "health.ts");
     if (typeId === "account" && existsSync(health)) tools.push({ name: `${id}_health`, role: "health", readOnly: true, impl: { kind: "module", path: health } });
     const toolsDir = join(cellsDir, typeId, "tools");

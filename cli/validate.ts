@@ -112,6 +112,7 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
     if (def?.parent && !typeIds.includes(def.parent)) err(`${cellRoot}/${typeId} parent '${def.parent}' has no folder`);
     for (const f of def?.fields ?? []) if (!f.key || !f.label) err(`${rel} has a field without key/label`);
     if (def?.tile && !["image", "metric"].includes(def.tile.type)) err(`${cellRoot}/${typeId} tile.type must be image or metric`);
+    if (existsSync(join(cellsDir, typeId, "enrich.ts")) && !def?.tile && !existsSync(join(cellsDir, typeId, "view.html"))) err(`${cellRoot}/${typeId}/enrich.ts refreshes a tile, and ${rel} declares none`);
     const fixtureRel = `${cellRoot}/${typeId}/view.fixture.json`;
     if (existsSync(join(folder, fixtureRel))) parse(folder, fixtureRel, err);
   }
@@ -124,12 +125,12 @@ async function validateSceneLayout(folder: string, err: (s: string) => void) {
     if (names.has(t.name)) err(`duplicate tool name '${t.name}'`);
     names.add(t.name);
     if (!/^[a-z0-9_]+$/.test(t.name)) err(`tool name '${t.name}' must be lowercase with underscores`);
-    if (t.role !== "browse" && t.role !== "health" && !t.description) err(`tool '${t.name}' has no description`);
+    if (!t.role && !t.description) err(`tool '${t.name}' has no description`);
     if (t.inputSchema && (t.inputSchema as any).type !== "object") err(`tool '${t.name}' inputSchema.type must be "object"`);
     if (t.impl.kind === "http_call" && (!t.impl.call.method || !t.impl.call.url)) err(`tool '${t.name}' http_call needs method and url`);
     if (t.impl.kind === "module") checkImportsResolve(folder, t.impl.path, err);
     // Approval-gate lint: mutating tools must explicitly declare requiresApproval: true (or readOnly: true if misnamed read).
-    if (t.role !== "browse" && t.role !== "health") {
+    if (!t.role) {
       const stem = t.name.startsWith(`${prov.id}_`) ? t.name.slice(prov.id.length + 1) : t.name;
       if (MUTATING_VERBS.test(stem) && !t.requiresApproval && !t.readOnly) {
         err(`tool '${t.name}' looks mutating — set requiresApproval: true (or readOnly: true if it never writes)`);

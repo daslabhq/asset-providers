@@ -4,6 +4,7 @@ import health from "../providers/homeassistant/cells/account/health";
 import browseCameras from "../providers/homeassistant/cells/camera/browse";
 import snapshotLink from "../providers/homeassistant/cells/camera/tools/get_snapshot_link";
 import browseEntities from "../providers/homeassistant/cells/entity/browse";
+import enrichEntity from "../providers/homeassistant/cells/entity/enrich";
 import getState from "../providers/homeassistant/cells/entity/tools/get_state";
 import listEntities from "../providers/homeassistant/cells/entity/tools/list_entities";
 import { normalizeBaseUrl, period } from "../providers/homeassistant/lib/client";
@@ -105,5 +106,19 @@ describe("history", () => {
   });
   test("a time without a zone is refused", () => {
     expect(() => period({ start: "2026-01-01T08:00:00" }, 7)).toThrow("time zone");
+  });
+});
+
+describe("a pinned entity's tile", () => {
+  const read = (external_id: string) => enrichEntity.run({ external_id, name: "", fields: { reading: "20 °C" } }, ctx);
+  test("shows the reading now", async () => {
+    expect(await read("sensor.still")).toEqual({ entity_id: "sensor.still", reading: "78.5 °C" });
+    expect(await read("camera.floor")).toMatchObject({ reading: "Idle" });
+  });
+  test("never keeps an old reading as if it were current", async () => {
+    expect(await read("sensor.cellar")).toMatchObject({ reading: "No reading" });
+    expect(await read("sensor.gone")).toMatchObject({ reading: "Not found" });
+    globalThis.fetch = (async () => { throw new Error("refused"); }) as any;
+    expect(await read("sensor.still")).toMatchObject({ reading: "Not reachable" });
   });
 });

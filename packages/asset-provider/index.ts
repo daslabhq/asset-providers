@@ -73,6 +73,23 @@ export function defineBrowse<C = Record<string, string>>(
   return { __daslab: "browse" as const, run };
 }
 
+export interface EnrichArgs {
+  /** The cell being refreshed: what it points at, its name, and the fields it was pinned with. */
+  external_id: string;
+  name: string;
+  fields: Record<string, unknown>;
+}
+
+/**
+ * Reads a pinned cell's fields afresh, for its tile: the ones returned replace
+ * those it was pinned with. Throw to keep the tile as it last was.
+ */
+export function defineEnrich<C = Record<string, string>>(
+  run: (cell: EnrichArgs, ctx: ToolContext<C>) => Promise<Record<string, unknown>> | Record<string, unknown>,
+) {
+  return { __daslab: "enrich" as const, run };
+}
+
 /** A view rendered from a pinned asset (the in-app runtime supplies callTool). */
 export function defineView(
   render: (args: {

@@ -122,6 +122,24 @@ Tools receive every account field as the credential:
 `http_call`. A tile is the pinned asset's native card, rendered from its
 fields with no code; a tile whose fields are missing renders nothing.
 
+### `assets/<type>/enrich.ts`: a tile that stays current
+
+Without it a tile shows the fields the asset was pinned with. With it the host
+reads them afresh when it refreshes the tile, and the ones returned win:
+
+```ts
+import { defineEnrich } from "@daslabhq/asset-provider";
+
+export default defineEnrich(async ({ external_id }, ctx) => {
+  const widget = await getWidget(ctx.credential, external_id);
+  return { reading: widget.reading, status: widget.status };
+});
+```
+
+It gets `external_id`, `name` and `fields`. Throwing keeps the tile as it last
+was. Where an old value could pass for a current one, a temperature say, catch
+the failure and return a field that says so. Answer within a few seconds.
+
 ## Tools
 
 A tool is one file under `assets/<type>/tools/`, and **the filename is the

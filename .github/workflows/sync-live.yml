@@ -1,0 +1,77 @@
+name: Sync providers live to Daslab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "providers/**"
+  workflow_dispatch:
+    inputs:
+      providers:
+        description: "Comma-separated provider IDs to sync (leave empty to sync all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Determine providers to sync
+        id: detect
+        env:
+          INPUT_PROVIDERS: ${{ inputs.providers }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "$INPUT_PROVIDERS" ]; then
+              JSON=$(printf '%s' "$INPUT_PROVIDERS" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -E '^[a-z0-9][a-z0-9_-]*$' | jq -R . | jq -s .)
+              echo "providers=$JSON" >> "$GITHUB_OUTPUT"
+            else
+              echo "providers=[]" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD -- providers/ | awk -F/ 'NF>=2 {print $2}' | sort -u | grep -E '^[a-z0-9][a-z0-9_-]*$' || true)
+            if [ -z "$CHANGED" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            JSON=$(printf '%s\n' "$CHANGED" | jq -R . | jq -s .)
+            echo "providers=$JSON" >> "$GITHUB_OUTPUT"
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Sync changed providers to live catalog
+        if: steps.detect.outputs.skip != 'true'
+        env:
+          DASLAB_CATALOG_TOKEN: ${{ secrets.DASLAB_CATALOG_TOKEN }}
+          PROVIDERS_JSON: ${{ steps.detect.outputs.providers }}
+        run: |
+          BODY=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg branch "main" --argjson providers "$PROVIDERS_JSON" \
+            'if ($providers | length) > 0 then {repo: $repo, branch: $branch, providers: $providers} else {repo: $repo, branch: $branch} end')
+          echo "Request: $BODY"
+          HTTP_CODE=$(curl -sS -o /tmp/sync-response.json -w "%{http_code}" \
+            -X POST "https://daslab.run/api/catalog/sync-github" \
+            -H "Authorization: Bearer ${DASLAB_CATALOG_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$BODY")
+          echo "HTTP $HTTP_CODE"
+          cat /tmp/sync-response.json | jq .
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            exit 1
+          fi
+          FAILED=$(jq '[.synced[] | select(.status == "rejected" or .status == "error")] | length' /tmp/sync-response.json)
+          if [ "$FAILED" -gt 0 ]; then
+            echo "One or more providers failed to sync."
+            exit 1
+          fi

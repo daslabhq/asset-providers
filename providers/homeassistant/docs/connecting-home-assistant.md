@@ -17,6 +17,16 @@ Reading areas needs a user who may render templates. Without that right everythi
 
 The address must be reachable from where this provider runs. A name like `homeassistant.local` only works on the same network. From elsewhere, use the instance's own HTTPS address, such as the one Home Assistant Cloud gives it. Avoid plain HTTP over the internet: the token travels with every request.
 
+### Through a machine paired with Daslab
+
+Home Assistant can stay on its own network. Pair a computer there with Daslab, then publish Home Assistant from it, letting through only what this integration reads:
+
+```bash
+daslab node publish ha 127.0.0.1:8123 --allow "GET /api/*" --allow "POST /api/template"
+```
+
+Use the host and port where that computer reaches Home Assistant. The address to enter is then `http://ha.<machine>.daslab`. A camera link made this way does not open in a browser, because the address exists only inside your workspace.
+
 ## What it reads
 
 - Current states, with unit, area and last report

@@ -6,7 +6,7 @@
   "fields": [
     { "id": "display_name", "label": "Display name", "placeholder": "Workshop" },
     { "id": "base_url", "label": "Address", "required": true, "placeholder": "https://example.ui.nabu.casa",
-      "description": "Where Home Assistant answers, without /api" },
+      "description": "Where Home Assistant answers, without /api. On a machine paired with Daslab: http://ha.<machine>.daslab" },
     { "id": "access_token", "label": "Long-lived access token", "secret": true, "required": true,
       "description": "From your Home Assistant profile, Security tab. It carries that user's rights, so use a separate user" }
   ],

@@ -101,6 +101,20 @@ export function defineRead<C = Record<string, string>>(
   return { __daslab: "read" as const, run };
 }
 
+/**
+ * Where a cell's live video is, for its view.html: a request answered with
+ * motion JPEG (multipart, each part with its Content-Length). The host makes it
+ * and passes the pictures on to whoever has the cell open, one connection
+ * however many watch, so neither the address nor the headers reach the page.
+ */
+export function defineStream<C = Record<string, string>>(
+  run: (cell: EnrichArgs, ctx: ToolContext<C>) => Promise<StreamRequest> | StreamRequest,
+) {
+  return { __daslab: "stream" as const, run };
+}
+
+export type StreamRequest = { url: string; headers?: Record<string, string> };
+
 /** A view rendered from a pinned asset (the in-app runtime supplies callTool). */
 export function defineView(
   render: (args: {

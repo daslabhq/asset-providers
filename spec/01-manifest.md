@@ -155,6 +155,28 @@ export default defineRead(async ({ external_id }, ctx) => getPicture(ctx.credent
 It gets the same cell as `enrich.ts` and nothing from the page, so a page can read
 its own cell and no other. What it throws is the sentence the page shows.
 
+### `assets/<type>/stream.ts`: where a view's live video is
+
+For a cell with video. It returns the request the video comes from, answered with
+motion JPEG: `multipart/x-mixed-replace`, each part with its `Content-Length`.
+
+```ts
+import { defineStream } from "@daslabhq/asset-provider";
+
+export default defineStream(({ external_id }, ctx) => ({
+  url: `${ctx.credential.base_url}/cameras/${external_id}/video`,
+  headers: { authorization: `Bearer ${ctx.credential.access_token}` },
+}));
+```
+
+The host makes the request and keeps one connection per cell however many people
+watch, so the address and the headers never reach the page. The page gets
+`playCellStream(img, { signal, onFrame })`, which plays the video into an image
+and resolves with the number of pictures when it ends. Play it while the cell is
+open, not on a tile (`?cell=tile` in the page's address), and stop when the page
+is hidden: a camera, and the machine converting its video, work as long as
+somebody watches.
+
 ## Tools
 
 A tool is one file under `assets/<type>/tools/`, and **the filename is the

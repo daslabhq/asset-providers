@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import health from "../providers/homeassistant/cells/account/health";
 import browseCameras from "../providers/homeassistant/cells/camera/browse";
 import readCamera from "../providers/homeassistant/cells/camera/read";
+import streamCamera from "../providers/homeassistant/cells/camera/stream";
 import snapshotLink from "../providers/homeassistant/cells/camera/tools/get_snapshot_link";
 import browseEntities from "../providers/homeassistant/cells/entity/browse";
 import enrichEntity from "../providers/homeassistant/cells/entity/enrich";
@@ -143,5 +144,19 @@ describe("a pinned camera's picture", () => {
     answer("", { status: 500 });
     await expect(read()).rejects.toThrow("not answering");
     await expect(read("sensor.still")).rejects.toThrow("does not point at a camera");
+  });
+});
+
+describe("a pinned camera's video", () => {
+  const video = (external_id: string) => streamCamera.run({ external_id, name: "", fields: {} }, ctx);
+  test("is that camera's stream, with the account's token in a header and not in the address", async () => {
+    const { url, headers } = await video("camera.floor");
+    expect(new URL(url).pathname).toBe("/api/camera_proxy_stream/camera.floor");
+    expect(url).not.toContain("secret-token");
+    expect(headers!.authorization).toBe("Bearer secret-token");
+  });
+  test("is a camera's and nothing else's", () => {
+    expect(() => video("sensor.still")).toThrow("does not point at a camera");
+    expect(() => video("camera.floor/../../states")).toThrow("not an entity id");
   });
 });

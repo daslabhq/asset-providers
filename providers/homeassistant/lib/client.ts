@@ -141,6 +141,15 @@ export async function getPicture(credential: HomeAssistantCredential, entityId: 
   return { type, bytes };
 }
 
+/** The request a camera's live video comes from. */
+export function videoRequest(credential: HomeAssistantCredential, entityId: string): { url: string; headers: Record<string, string> } {
+  if (domainOf(checkEntityId(entityId)) !== "camera") throw new Error("This cell does not point at a camera.");
+  return {
+    url: `${normalizeBaseUrl(credential)}/api/camera_proxy_stream/${encodeURIComponent(entityId)}`,
+    headers: { authorization: `Bearer ${credential.access_token}` },
+  };
+}
+
 async function send(credential: HomeAssistantCredential, path: string, options: RequestOptions): Promise<Response> {
   const url = new URL(normalizeBaseUrl(credential) + path);
   for (const [k, v] of Object.entries(options.query ?? {})) if (v !== undefined) url.searchParams.set(k, v);

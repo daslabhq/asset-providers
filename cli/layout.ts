@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 export interface DiscoveredTool {
   name: string;
   description?: string;
-  role?: "browse" | "enrich" | "read" | "health";
+  role?: "browse" | "enrich" | "read" | "stream" | "health";
   forType?: string;
   readOnly?: boolean;
   requiresApproval?: boolean;
@@ -56,6 +56,8 @@ async function readSceneLayout(folder: string): Promise<ProviderFolder> {
     if (typeId !== "account" && existsSync(enrich)) tools.push({ name: `${id}_enrich_${typeId}`, role: "enrich", forType: typeId, readOnly: true, impl: { kind: "module", path: enrich } });
     const read = join(cellsDir, typeId, "read.ts");
     if (typeId !== "account" && existsSync(read)) tools.push({ name: `${id}_read_${typeId}`, role: "read", forType: typeId, readOnly: true, impl: { kind: "module", path: read } });
+    const stream = join(cellsDir, typeId, "stream.ts");
+    if (typeId !== "account" && existsSync(stream)) tools.push({ name: `${id}_stream_${typeId}`, role: "stream", forType: typeId, readOnly: true, impl: { kind: "module", path: stream } });
     const health = join(cellsDir, typeId, "health.ts");
     if (typeId === "account" && existsSync(health)) tools.push({ name: `${id}_health`, role: "health", readOnly: true, impl: { kind: "module", path: health } });
     const toolsDir = join(cellsDir, typeId, "tools");

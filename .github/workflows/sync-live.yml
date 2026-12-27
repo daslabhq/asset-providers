@@ -55,6 +55,7 @@ jobs:
         if: steps.detect.outputs.skip != 'true'
         env:
           DASLAB_CATALOG_TOKEN: ${{ secrets.DASLAB_CATALOG_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           PROVIDERS_JSON: ${{ steps.detect.outputs.providers }}
         run: |
           BODY=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg branch "main" --argjson providers "$PROVIDERS_JSON" \
@@ -63,6 +64,7 @@ jobs:
           HTTP_CODE=$(curl -sS -o /tmp/sync-response.json -w "%{http_code}" \
             -X POST "https://daslab.run/api/catalog/sync-github" \
             -H "Authorization: Bearer ${DASLAB_CATALOG_TOKEN}" \
+            -H "X-GitHub-Token: ${GITHUB_TOKEN}" \
             -H "Content-Type: application/json" \
             -d "$BODY")
           echo "HTTP $HTTP_CODE"

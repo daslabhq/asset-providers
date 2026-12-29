@@ -1,0 +1,78 @@
+{
+  "name": "Account",
+  "namePlural": "Accounts",
+  "description": "A connected ThaiBulkSMS account (SMS API v2 + OTP API v2 + live Inbound & Delivery Report webhooks).",
+  "icon": "message.fill",
+  "fields": [
+    {
+      "id": "api_key",
+      "label": "API Key",
+      "required": true,
+      "placeholder": "From ThaiBulkSMS Developer Settings",
+      "description": "Console → Developer Settings → API Key (dashboard.thaibulksms.com/developer-settings/)"
+    },
+    {
+      "id": "api_secret",
+      "label": "API Secret",
+      "secret": true,
+      "required": true,
+      "description": "Paired API Secret for HTTP Basic auth on api-v2.thaibulksms.com"
+    },
+    {
+      "id": "default_sender",
+      "label": "Default Sender Name",
+      "placeholder": "DEMO",
+      "description": "Optional default approved Sender Name (4–10 chars, case-sensitive; e.g. DEMO, SMS., or your registered brand)"
+    },
+    {
+      "id": "otp_key",
+      "label": "OTP App Key (optional)",
+      "placeholder": "From otp-manager.thaibulksms.com",
+      "description": "Only needed if using ThaiBulkSMS OTP Ready-to-Use with a separate OTP app key"
+    },
+    {
+      "id": "otp_secret",
+      "label": "OTP App Secret (optional)",
+      "secret": true,
+      "description": "Paired secret for the OTP Ready-to-Use app"
+    },
+    {
+      "id": "webhook_secret",
+      "label": "Webhook Secret (optional)",
+      "secret": true,
+      "description": "Shared secret for authenticating Inbound SMS and Delivery Report webhooks on /webhooks/thaibulksms/*"
+    }
+  ],
+  "dashboardUrl": "https://dashboard.thaibulksms.com/developer-settings/",
+  "realtime": {
+    "mode": "push",
+    "scope": "account",
+    "owner": "external",
+    "events": [
+      {
+        "event": "sms.received",
+        "recordKey": "message_id",
+        "target": "record",
+        "orderBy": "received_at",
+        "recovery": "manual",
+        "maxReads": 0
+      },
+      {
+        "event": "sms.delivery",
+        "recordKey": "message_id",
+        "target": "record",
+        "orderBy": "timestamp",
+        "recovery": "manual",
+        "maxReads": 0
+      },
+      {
+        "event": "line.event",
+        "recordKey": "event_id",
+        "target": "record",
+        "orderBy": "timestamp",
+        "recovery": "manual",
+        "maxReads": 0
+      }
+    ]
+  }
+}

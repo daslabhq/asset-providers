@@ -1,0 +1,8 @@
+{
+  "name": "ThaiBulkSMS Production",
+  "fields": {
+    "default_sender": "Daslab",
+    "corporate_credits": 3125,
+    "standard_credits": 850
+  }
+}

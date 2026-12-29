@@ -1,0 +1,28 @@
+{
+  "name": "ThaiBulkSMS",
+  "icon": "message.fill",
+  "color": "006BFF",
+  "logo": { "type": "brandfetch", "domain": "thaibulksms.com" },
+  "website": {
+    "tagline": "Thailand's SMS, OTP & inbound messaging gateway — credits, sends, OTPs and live webhooks",
+    "description": "Connect ThaiBulkSMS (1Moby) to check Standard and Corporate SMS credit balances, estimate GSM-7 vs Thai/Unicode credit cost before sending, send approval-gated SMS and OTP messages, and receive real-time Corporate Delivery Reports and 2-way Inbound SMS webhooks directly into Daslab event streams.",
+    "category": "communication",
+    "useCases": [
+      "Send approval-gated transactional SMS alerts and appointment reminders across all Thai mobile networks",
+      "Request and verify SMS OTPs with automatic credit refund on undelivered messages (Corporate credits)",
+      "Monitor live Standard and Corporate SMS credit balances on a scene tile",
+      "Trigger live workflows from 2-way Inbound SMS replies and Corporate Delivery Report webhooks"
+    ],
+    "public": true,
+    "homeUrl": "https://www.thaibulksms.com",
+    "docsUrl": "https://developer.thaibulksms.com",
+    "setupUrl": "https://dashboard.thaibulksms.com/developer-settings/"
+  },
+  "provider": {
+    "id": "thaibulksms",
+    "auth": { "type": "api_key", "credentialField": "api_key" },
+    "supportsMultipleConnections": true,
+    "instructionText": "Create an API Key and API Secret in ThaiBulkSMS Console → Developer Settings (dashboard.thaibulksms.com/developer-settings/).",
+    "contextMessage": "You have access to ThaiBulkSMS (Thailand's NBTC-licensed SMS & OTP gateway). Check balances with thaibulksms_get_credit and estimate message cost with thaibulksms_estimate_credits before sending: English GSM-7 is 160 chars/credit, while any Thai character, emoji, or smart quote switches encoding to UCS-2 (70 chars/credit). Prefer force:'corporate' for transactional alerts and OTPs (refunds undelivered credits and emits Delivery Report webhooks). Every send and OTP request pauses for human approval. Use thaibulksms_webhook_info to get ready-to-paste Inbound SMS and Corporate Delivery Report webhook URLs."
+  }
+}
